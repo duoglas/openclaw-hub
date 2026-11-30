@@ -1,50 +1,45 @@
 # WEEKLY_REVIEW.md
 
 ## Week Meta
-- Week: 2026-11-23 to 2026-11-29
+- Week: 2026-11-30 to 2026-12-06
 - Owner: site-editor
-- Reviewed at: 2026-11-26 17:47 (Asia/Shanghai)
+- Reviewed at: 2026-11-30 14:36 (Asia/Shanghai)
 - Reviewer: maintenance assistant; this is not independent article approval
 - Review type: evidence-informed maintenance and editorial review
-- Observation cutoff: 2026-11-26 afternoon; the week is incomplete
+- Observation cutoff: 2026-11-30 14:36 (Asia/Shanghai); Monday is incomplete and the rest of the week is unobserved
 
-## Observe — what the evidence establishes
+## Observe — current evidence
 
-The repository contains one existing receipt-backed new bilingual edition created this week: [23 November daily](editorial/receipts/2026-11-23-daily.json), created at 2026-11-23T10:22:14+08:00. A receipt records source and review bindings; it does not establish production deployment, readership or uninterrupted scheduling.
+[PR #2](https://github.com/duoglas/openclaw-hub/pull/2) merged on 30 November at 14:17 Asia/Shanghai as [803186e](https://github.com/duoglas/openclaw-hub/commit/803186e11ef0d880a7f88c56d264c9aeb2065cbe). Its [26 November branch run](https://github.com/duoglas/openclaw-hub/actions/runs/45795439163) passed, but the [30 November main run](https://github.com/duoglas/openclaw-hub/actions/runs/46365303809) failed the weekly review cadence check: the committed review still covered 23–29 November. The build, AdSense, site foundations, 115 editorial tests and 22 receipts covering 44 articles passed before that failure. Subsequent weekly, SEO, content and link checks were skipped; they are not successful main-branch checks.
 
-The [24 November backfill commit](https://github.com/duoglas/openclaw-hub/commit/f8ce4aff43f4cff7f062acd1d71111f2026dc118) added five Chinese-only historical editions, for 15, 17, 18, 22 and 24 November. It included neither English counterparts nor website publication receipts. These pages cannot be counted as five reviewed bilingual editions merely because the commit succeeded.
+The [current-week snapshot](reports/seo-weekly/seo-weekly-2026-11-30-to-2026-12-06.md) contains **0 new and 0 revised receipt-backed bilingual editions** through this cutoff. This is a count of the repository's public receipt set, not a claim that no content was deployed or no work occurred. The five correction receipts were actually created on 26 November; merging them this Monday does not turn them into five new receipts or five new editions this week. The [previous snapshot](reports/seo-weekly/seo-weekly-2026-11-23-to-2026-11-29.md) was prepared on 26 November and is not a complete end-of-week observation.
 
-The [25 November content commit](https://github.com/duoglas/openclaw-hub/commit/93a5b6984f0858afd76fec9e66be0530ded829c4) added three bilingual guide/comparison pairs with `date` instead of the collection's required `pubDate`. [Main Content Check 45585540435](https://github.com/duoglas/openclaw-hub/actions/runs/45585540435) failed during Astro content sync and skipped subsequent content checks. This was part of a sustained failing CI history, not an isolated network error.
+The latest receipt-backed new daily is [23 November](editorial/receipts/2026-11-23-daily.json), created at 2026-11-23T10:22:14+08:00. No new daily receipt appears for 24–29 November or the elapsed part of 30 November. That exceeds the editorial plan's two-day gap threshold. The public records establish a publication-evidence gap; they do not identify whether collection failed, no candidate qualified, review rejected a draft, or publication did not complete. The 26 November historical revisions do not resolve this gap. Runtime collection/selection/review/publish outcomes have not been verified in this review, so schedule health remains unverified.
 
-The [repair PR](https://github.com/duoglas/openclaw-hub/pull/2) preserves the six articles' 2026-11-25 publication date. Its [first cloud run](https://github.com/duoglas/openclaw-hub/actions/runs/45784776077) passed the build, AdSense, site foundations and 115 editorial regression tests, then correctly failed because the five backfills lack publication receipts. Build recovery alone is not full Content Check recovery.
+There are no validated public single-day GSC exports under `reports/seo/verified-daily/`. The current observation denominator is **1 elapsed calendar day**, with Monday still incomplete: metrics are **N/A**, missing public daily evidence is **1/1**, and archived numeric schema coverage is **0/1**. Dates 1–6 December are future/not-observed. Missing exports do not mean zero traffic, and the current build's schema checks are not a historical daily time series.
 
-The same investigation verified that adding `noindex: true` to the existing TanStack analysis pair had broken its approved full-file hashes. Removing exactly that line reproduces both previous hashes. The [metadata correction](editorial/receipts/2026-10-29-analysis.json) retains those hashes and records that the body, article dates and factual review were unchanged.
+The current [stale-domain scan](reports/seo-weekly/stale-domain-alert-2026-11-30-to-2026-12-06.md) reports OK for SEO-sensitive files, with the existing migration redirects allowed. This is a repository scan, not evidence of search-engine crawling. GitHub's Cloudflare Pages check reports success for the merge commit; the production deployment identity and domain binding remain a separate acceptance question and are not established by that check alone.
 
-Historical public source archives for the five backfills have been recovered and checked. An independent reviewer approved all five complete bilingual corrections on 26 November after requiring three fixes: the Qwen3.8-Max comparison baseline, the AURA project-article date, and the WALL technical-article date. The latter two remain distinct from unverified first weight availability. Current correction receipts bind the approved source packets, drafts and both article files; their actual creation and review times do not claim historical approval. Original edition dates remain unchanged, the correction date is explicit, and all five receipts use `operation: revise`. These are corrections of existing editions, not fresh 26 November news.
+## Orient — what this changes
 
-No validated public single-day GSC exports exist for the current week under `reports/seo/verified-daily/`. Search clicks, impressions, CTR, position, indexing and engagement remain **N/A**, not zero. Private analytics are not imported into this review.
+1. A successful branch run on Thursday did not establish that a time-sensitive review would still be current when merged on Monday. The cadence gate is correctly exposing missing current-week work; the prior build and content repairs remain intact.
+2. The snapshot generator already checks receipt bindings and writes the current-week report and domain scan. It intentionally does not perform or overwrite this editorial review. The documented Monday review process does not automatically commit a fresh review, so the weekly handoff must include an actual evidence review and a current-week candidate check before merge.
+3. The receipt gap needs a specific operational outcome before claiming that daily publishing is healthy. No article should be created, re-dated or counted again merely to fill a schedule or improve a chart.
+4. Monday's incomplete observation window and absent public analytics cannot support traffic growth, title experiments, indexing, engagement or ROI conclusions. Preserve the content priorities and approved historical dates until evidence supports a change.
 
-## Orient — implications and limits
+## Decide — actions for this week
 
-1. Content generation and Git publication bypassed existing data and editorial contracts. A successful push did not establish that required metadata, bilingual evidence or review bindings were present.
-2. The current gates are exposing real defects. Missing receipts must be repaired with verified sources and actual independent review of the complete correction, not historical timestamps or approvals invented after the fact.
-3. The original general-news backfills need a narrower AI/Agent scope. The proposed revisions retain every article URL and historical publication date while focusing each edition on three supported topics; they do not exclude pages from validation.
-4. Local and cloud checks have different environments. macOS shell/tool limitations are recorded separately from content defects. Only a complete successful cloud Content Check can establish branch CI recovery.
-5. Missing same-window analytics cannot establish growth, a redesign effect or return on investment. No title rewrite or traffic claim is justified by the current metric gap.
+- [ ] P0: Validate this review and snapshot with the full Content Check on the repair PR; confirm the week is still current before an authorized merge | owner: site-editor | due: 2026-11-30
+- [ ] P0: Reconcile the daily receipt gap using the most recent runtime outcomes covering 24–30 November: actual run time, collection/selection/review/publish status, concrete skip or failure reason, and commit SHA if published; retain credentials and full private packets outside the repository | owner: site-editor | due: 2026-12-01
+- [ ] P1: Obtain authorized, matching-window public daily GSC evidence after each observed day is complete; keep unavailable observations N/A and make no traffic-driven title changes without page/query evidence | owner: site-editor | due: 2026-12-06
+- [ ] P1: Complete the separate production deployment-identity acceptance through the normal authorized access path; a successful CI or Pages check does not replace that evidence | owner: site-editor | due: 2026-12-06
 
-## Decide — next priorities
+## Act — completed and outstanding at cutoff
 
-1. Retain the approved source and file bindings, the first-round rejections and their corrected versions. For future editions, check comparison baselines and distinguish article, event, archive and first-availability dates before publication.
-2. Finish the existing Content Check without deleting checks, masking errors or changing publication dates. Keep PR #2 unmerged until the full branch run succeeds; main and production remain separate verification steps.
-3. Before the next publication, run the existing build, date and editorial gates on the exact candidate. Obtain authorized, comparable analytics evidence before making search-performance claims.
-
-## Act — completed and outstanding
-
-- Completed at cutoff: reproduced the main failure; repaired the six publication-field names; proved and recorded the TanStack metadata-only correction; verified three HTTPS source destinations; corrected specific summaries and registered tag aliases; recovered public source archives; corrected the complete bilingual drafts after independent review; created actual current correction receipts. The local build produces 904 pages from 524 articles, up from 519 articles through five English counterparts, with no article deletion.
-- Pending at cutoff: validation of the generated weekly snapshot, full cloud Content Check and human merge review. Local engineering checks alone do not establish that main or production has recovered.
-- No production deployment, main-branch push, unrelated PR takeover or change to news-delivery automations is part of this repair.
-- The generated SEO snapshot remains distinct from this editorial review. It must retain missing observations as unknown and count corrections as revisions, rather than converting them into new editions.
+- Completed: read the merged main commit and failed run, reproduced the stale-week failure, checked the actual receipt dates and public metric availability, generated the current-week snapshot/domain scan, and made the above evidence-based decisions.
+- Pending: full validation and review of this follow-up PR, any separately authorized merge, the daily-run outcome reconciliation, and production deployment-identity acceptance. No later outcome is assumed at this cutoff.
+- The current repair changes the review and its two generated evidence files. Existing articles, approval receipts, publication dates, workflow gates and publishing automations retain their established behavior.
 
 ## Postmortem
 
-Preserve the distinction between an article's historical date, a correction date, an actual review, a successful build and a deployed result. The recovery should make the existing evidence checks pass through real corrections; it must not make those distinctions disappear.
+Check the calendar boundary as well as the commit when handing off a time-sensitive PR. A refreshed snapshot supplies observations; the review must still explain the gaps, decisions and unfinished actions. This review covers 30 November–6 December only; the next weekly boundary requires another real review rather than an automatically advanced date.
