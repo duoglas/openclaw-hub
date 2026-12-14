@@ -81,7 +81,7 @@ Surveyed 12 developers: "How much time did Cursor save you per week?"
 
 **Average: 2.4 hours saved per developer per week**
 
-For 12 developers, that's 28.8 hours per week, or ~150 hours per month. At $75/hour, that's $11,250/month in saved time.
+For 12 developers, that's 28.8 hours per week, or ~115 hours per month. At $75/hour, that's $8,640/month in saved time.
 
 ### Cost Comparison
 
@@ -89,10 +89,10 @@ For 12 developers, that's 28.8 hours per week, or ~150 hours per month. At $75/h
 |------|---------|--------|------------|
 | Licenses (12 devs) | $228/month | $240/month | +$12 |
 | Training time | 0 hours | 48 hours | One-time |
-| Productivity gain | Baseline | +26% | $11,250/month |
-| **Net benefit** | - | +$11,238/month | - |
+| Productivity gain | Baseline | +26% | $8,640/month |
+| **Net benefit** | - | +$8,628/month | - |
 
-**ROI: 936x in the first month.** Even if you discount the productivity gain by 50%, it's still 468x.
+**ROI: 720x in the first month.** Even if you discount the productivity gain by 50%, it's still 360x.
 
 ## What Broke
 
