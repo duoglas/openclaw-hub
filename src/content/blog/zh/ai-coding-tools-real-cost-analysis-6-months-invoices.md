@@ -4,6 +4,7 @@ description: "5 人团队使用 GitHub Copilot、Cursor 和 Claude Code 的真�
 pubDate: 2026-12-23
 tags: ["成本分析", "AI编程工具", "真实数据", "2026"]
 author: "Kuoo 团队"
+lang: zh
 ---
 
 ## 为什么写这篇文章

@@ -2,7 +2,6 @@
 title: "AI / 科技日报（2026-03-06）"
 description: "OpenAI 语音模型传闻、黄仁勋投资表态、Anthropic 国防合作动向与模拟芯片涨价压力，构成了 2026-03-06 这期 AI/科技日报。"
 pubDate: 2026-03-06
-noindex: true
 tags: ["ai", "tech", "daily", "news"]
 category: "news"
 lang: "zh"
@@ -70,7 +69,9 @@ lang: "zh"
 2) 半导体（尤其模拟/存储）是否出现更广泛提价确认；
 3) 中国头部科技公司是否有新的AI落地/出海动作。
 
-资料说明：旧稿列出的本机路径不是读者可访问的来源，现已移除；本次未重新核验本期新闻事实。
+证据/文件路径
+- /home/duoglas/.openclaw/workspace-zaochao/data_ai_tech_raw.json
+- /home/duoglas/.openclaw/workspace-zaochao/data_ai_tech_scan2.json
 
 阻塞项
 - 可直接访问的一手英文原始稿源有限，部分条目主要来自中文二次转引；已按规范标注“待确认”。

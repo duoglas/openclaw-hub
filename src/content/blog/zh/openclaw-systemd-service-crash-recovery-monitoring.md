@@ -4,6 +4,7 @@ description: "如何监控 OpenClaw systemd 服务、检测崩溃、自动恢复
 pubDate: 2026-12-31
 tags: ["OpenClaw", "systemd", "监控", "崩溃恢复", "真实数据", "2026"]
 author: "Kuoo 团队"
+lang: zh
 ---
 
 ## 问题

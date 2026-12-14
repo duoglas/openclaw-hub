@@ -4,6 +4,7 @@ description: "6 周迁移，真实时间线，实际生产力数据，诚实的�
 pubDate: 2026-12-26
 tags: ["迁移", "案例研究", "Copilot", "Cursor", "真实数据", "团队", "2026"]
 author: "Kuoo 团队"
+lang: zh
 ---
 
 ## 为什么迁移

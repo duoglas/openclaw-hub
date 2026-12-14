@@ -108,7 +108,7 @@ author: "Kuoo 团队"
 
 | 规模 | 推荐工具 | 预算范围 |
 |------|----------|----------|
-| 个人开发者 | Cursor Pro, Copilot | $20/月 |
+| 个人开发者 | Cursor Pro, Copilot | $20-20/月 |
 | 小团队（2-10 人） | Cursor Teams, Custom | $50-200/月 |
 | 中型团队（10-50 人） | OpenClaw, Custom | $200-1000/月 |
 | 企业（50+ 人） | Enterprise platforms | $1000+/月 |

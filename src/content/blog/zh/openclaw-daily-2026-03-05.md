@@ -2,7 +2,6 @@
 title: "AI / 科技日报（2026-03-05）"
 description: "AI 数据中心电力成本承诺、Google 与 Epic 和解、供应链审查与能源治理压力，共同构成了 2026-03-05 这期 AI/科技日报的重点。"
 pubDate: 2026-03-05
-noindex: true
 tags: ["ai", "tech", "daily", "news"]
 category: "news"
 lang: "zh"
@@ -102,7 +101,8 @@ lang: "zh"
 - 阿里千问人事变化后，模型路线和开放节奏是否有官方更新；
 - AI 电力承诺是否出现可量化的执行指标（价格、排放、容量计划）。
 
-资料说明：旧稿列出的本机路径不是读者可访问的来源，现已移除；本次未重新核验本期新闻事实。
+证据/文件路径：
+- 简报取材与候选链接清单：/home/duoglas/.openclaw/workspace-zaochao/data/ai_tech_daily_2026-03-05.txt
 
 阻塞项：
 - 当前环境未提供 web_search/web_f…

@@ -4,6 +4,7 @@ description: "在 Mac Studio M2 Ultra 上测试三个本地模型处理真实编
 pubDate: 2026-12-24
 tags: ["本地LLM", "基准测试", "Qwen", "Llama", "Mistral", "真实数据", "2026"]
 author: "Kuoo 团队"
+lang: zh
 ---
 
 ## 为什么做这个测试
