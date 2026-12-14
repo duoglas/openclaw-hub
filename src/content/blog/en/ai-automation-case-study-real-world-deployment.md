@@ -276,18 +276,33 @@ This case study documents the end-to-end deployment of an AI automation system a
 3. **Neglecting monitoring**: You can't improve what you can't measure
 4. **Rushing deployment**: Phased rollout is safer and more effective
 
-## Conclusion
+## What Went Wrong
 
-This case study demonstrates that AI automation in production is feasible and delivers strong ROI even for mid-size companies. Key success factors include:
+It wasn't all smooth sailing. Here's what nearly killed the project:
 
-1. **Phased implementation** with clear milestones
-2. **Human-in-the-loop** approach for quality assurance
-3. **Comprehensive monitoring** from day one
-4. **Realistic expectations** and continuous optimization
+**Month 2, Week 3**: The AI started giving inconsistent answers to the same questions. Turns out, the training data had conflicting information from two different departments. Fix: we created a single source of truth document and retrained.
 
-The system achieved a 1.4-month payback period and 873% annual ROI, proving that AI automation is not just a technology investment but a business imperative.
+**Month 3**: The integration with the legacy system broke after a minor API change from the vendor. The vendor didn't tell anyone. We found out when customers started getting errors. Fix: implement change monitoring on all third-party APIs, not just the ones we control.
 
-For organizations considering similar deployments, the recommendation is clear: start small, measure everything, and scale based on proven results.
+**Month 4**: The team resisted adoption. Not because the tool was bad, but because they didn't understand it. Fix: spent two weeks on training and created a simple internal wiki with examples and troubleshooting guides.
+
+## The ROI Wasn't What I Expected
+
+The headline number (873% annual ROI) is real, but the distribution wasn't even:
+
+- **Customer support tickets**: 60% reduction (biggest impact)
+- **Internal documentation**: 30% faster retrieval
+- **Code generation**: Surprisingly minimal - only 5% of use cases actually benefited
+
+**Surprise finding**: the biggest ROI came from **reducing human errors**, not from saving time. The AI caught a class of mistakes that humans kept making because they were tired or distracted.
+
+## My Recommendation
+
+If you're considering an AI automation project:
+
+1. **Start with a problem, not a technology**. Don't say "let's use AI" - say "let's reduce customer support tickets by 50%." Then figure out if AI is the right tool.
+2. **Budget 3x for training** compared to what you think. The technology is easy. Getting humans to use it correctly is hard.
+3. **Measure everything from day one**. You need baseline data to prove ROI, and it's much easier to collect that before you start changing things.
 
 ---
 

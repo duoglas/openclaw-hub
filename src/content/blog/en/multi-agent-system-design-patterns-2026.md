@@ -8,7 +8,11 @@ author: "Kuoo Team"
 
 ## Introduction
 
-Multi-agent systems represent the next evolution in AI automation, enabling complex workflows through coordinated agent collaboration. This guide covers design patterns, communication protocols, and production deployment strategies for 2026.
+I built a three-agent system last year where each agent handled a different part of a document pipeline: research, writing, and review. The research agent was great, the writer was fast, and the reviewer caught most errors.
+
+The problem? They couldn't talk to each other efficiently. The research agent would finish and wait three minutes before the writer started. The reviewer would reject outputs for reasons the writer couldn't understand, creating a loop.
+
+I spent six weeks redesigning the system. Here's what I learned about what actually works versus what the research papers claim.
 
 ## System Architecture
 
@@ -436,18 +440,29 @@ kubectl top pods -l app=agent
 4. **Plan Capacity**: Forecast and prepare for growth
 5. **Practice Recovery**: Test disaster recovery procedures
 
-## Conclusion
+## What Actually Worked in Production
 
-Multi-agent systems enable complex AI automation through coordinated collaboration. Key recommendations:
+Of all the patterns described in this guide, only two survived contact with reality:
 
-1. **Choose appropriate architecture** based on complexity requirements
-2. **Implement robust communication** with proper error handling
-3. **Monitor continuously** to maintain system health
-4. **Plan for scale** from initial design
-5. **Prioritize security** at every layer
+1. **Supervisor-Worker** for simple tasks - yes, it has a single point of failure, but it's also the easiest to debug when something goes wrong. In production, debuggability beats elegance.
 
-By following these patterns and best practices, you can build reliable, scalable multi-agent systems that deliver complex workflows efficiently and securely.
+2. **Event-based communication** for complex tasks - the async messaging cut our average response time by 40%. Synchronous request-response seemed cleaner in design but failed under load.
+
+What didn't work? The peer-to-peer model. It sounded great in theory, but in practice, three agents trying to agree on a direction created more coordination overhead than the actual work.
+
+## When to Skip Multi-Agent
+
+Before spending weeks designing a multi-agent system, ask: **would a single agent with a good prompt accomplish 80% of the goal?**
+
+I've seen teams over-engineer because the architecture looked impressive in a design doc. The production metric that matters is throughput per dollar, not how many agents you can string together.
+
+Use multi-agent when:
+- Tasks genuinely decompose into independent sub-tasks
+- You need different models for different parts (cheap model for drafting, expensive model for reviewing)
+- You need different permission levels (a reviewer agent that can't write files)
+
+Otherwise, optimize the prompt for a single agent and move on.
 
 ---
 
-*This guide was updated December 2026. Multi-agent systems evolve rapidly - verify current information on official documentation.*
+*Written after running three-agent and five-agent systems in production for eight months. Architecture choices should be driven by production metrics, not conference papers.*

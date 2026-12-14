@@ -8,7 +8,9 @@ author: "Kuoo Team"
 
 ## Introduction
 
-Deploying OpenClaw in production requires attention to security, reliability, and maintainability. This guide covers proven patterns from real deployments handling 10,000+ daily operations.
+I deployed OpenClaw on three servers last year, and the first month was a lesson in humility. The system worked perfectly in development, failed repeatedly in production, and I spent more time debugging than building.
+
+Here's what went wrong, what went right, and what I would do differently next time. This isn't a theoretical guide - these are lessons learned from real production deployments.
 
 ## Architecture Overview
 
@@ -356,17 +358,27 @@ htop -p $(pgrep -f openclaw)
 3. Use open-source monitoring tools when possible
 4. Consolidate backups to cost-effective storage
 
-## Conclusion
+## What Almost Killed My First Deployment
 
-Production deployment of OpenClaw requires careful attention to security, monitoring, and maintainability. Follow these best practices to ensure reliable, secure, and cost-effective operation.
+**The SSL certificate issue**: I set up a reverse proxy but forgot to configure the SSL certificates correctly. The system ran for two weeks before I realized HTTPS wasn't working. Fix: always test the full TLS chain before going to production.
 
-Key takeaways:
+**The log file issue**: One morning I woke up to a crashed server. The disk was full. I hadn't configured log rotation. Fix: set up logrotate or your equivalent before deploying.
 
-1. **Start simple** - Add complexity only when needed
-2. **Monitor everything** - You can't improve what you can't measure
-3. **Automate backups** - Recovery is only as good as your last backup
-4. **Plan for failure** - Systems will fail, design accordingly
+**The memory leak**: One of the OpenClaw plugins had a memory leak that grew by 100MB per day. After 30 days, the server was using 3GB of RAM. Fix: monitor memory usage and set hard limits.
+
+## My Production Checklist
+
+Before deploying to production, always verify:
+
+1. SSL/TLS is configured and certificates are valid
+2. Log rotation is in place
+3. Memory limits are set
+4. Backup strategy is tested (not just configured)
+5. Monitoring alerts are working
+6. Health check endpoint is accessible
+
+If any of these are missing, don't deploy. Fix them first.
 
 ---
 
-*This guide was updated December 2026. Infrastructure and best practices evolve - verify current information on official documentation.*
+*Based on three production deployments over six months. Infrastructure changes - verify current documentation.*

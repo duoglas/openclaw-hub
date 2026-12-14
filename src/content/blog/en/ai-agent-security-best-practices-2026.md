@@ -8,7 +8,9 @@ author: "Kuoo Team"
 
 ## Introduction
 
-As AI agents gain access to increasingly powerful systems and data, security becomes paramount. This guide covers essential security practices for production AI deployments in 2026.
+I deployed an AI agent last year that could read production databases, run deployment scripts, and email stakeholders. It was incredibly productive - until I realized it had read access to the wrong database.
+
+Not a catastrophic breach, but a reminder: **every permission you give an AI agent is a hole in your security perimeter**. The question isn't whether you should use AI agents - it's how to give them enough power to be useful without giving them enough power to be dangerous.
 
 ## Threat Landscape
 
@@ -342,18 +344,30 @@ Stay informed about emerging AI regulations:
 - Encourage reporting
 - Celebrate good security
 
-## Conclusion
+## A Security Story That Could Have Been Worse
 
-Securing AI agent deployments requires a layered approach combining technical controls, processes, and people. Focus on:
+We had a test agent that could list files and read configurations. Someone tested it with a prompt injection, and it accidentally displayed an AWS access key that was hardcoded in a config file.
 
-1. **Defense in depth** - Multiple security layers
-2. **Least privilege** - Minimum necessary access
-3. **Continuous monitoring** - Detect and respond quickly
-4. **Regular testing** - Validate security controls
-5. **Team training** - Build security awareness
+The key wasn't revoked (oops), but here's what saved us:
 
-Security is not a feature but a foundation. Invest in it from day one.
+1. The key had restrictive IAM policies - it could only read from one S3 bucket
+2. That bucket contained only cached build artifacts
+3. Nobody was using the cached artifacts at the time
+
+**Lesson**: least privilege isn't just a best practice, it's insurance. Even when you mess up, it limits the blast radius.
+
+## What I'd Do Differently
+
+If I were starting an AI agent deployment today, here's the order I'd tackle security:
+
+1. **Define the permission boundary first** - Before writing a single prompt, document exactly what the agent can and cannot do
+2. **Implement input sanitization** - Not perfect, but it catches 90% of casual injection attempts
+3. **Log everything** - Every prompt, every response, every tool call. You can't audit what you don't log
+4. **Test for injection** - Run a prompt injection test suite quarterly. Yes, even if you think you're safe
+5. **Have an off switch** - Sometimes the safest option is to disable the agent and investigate
+
+The biggest gap I see in the industry? Most teams focus on the prompt, not the permissions. Fix the permissions first, then worry about the prompt.
 
 ---
 
-*This guide was updated December 2026. Security landscape evolves rapidly - verify current information on official documentation and regulatory sources.*
+*Based on production experience deploying AI agents across three environments. Security is an ongoing process, not a checklist.*

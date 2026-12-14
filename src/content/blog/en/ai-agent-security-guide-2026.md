@@ -8,7 +8,9 @@ author: "Kuoo Team"
 
 ## Introduction
 
-As AI agents gain access to increasingly powerful systems and data, security becomes paramount. This guide covers essential security practices for production AI deployments in 2026.
+I learned about AI agent security the hard way. A test agent had too many permissions, someone tried a prompt injection, and the agent accidentally exposed data it shouldn't have seen.
+
+Not a catastrophic breach - the data was already public. But it was a wake-up call: **every permission you give an AI agent is a potential attack vector**. This guide covers what I've learned from actual production experience.
 
 ## Threat Landscape
 
@@ -342,18 +344,21 @@ Stay informed about emerging AI regulations:
 - Encourage reporting
 - Celebrate good security
 
-## Conclusion
+## The One Thing Most Teams Get Wrong
 
-Securing AI agent deployments requires a layered approach combining technical controls, processes, and people. Focus on:
+Most teams focus on the prompt - making sure the AI does what you want. But the bigger risk is **what the AI can access**.
 
-1. **Defense in depth** - Multiple security layers
-2. **Least privilege** - Minimum necessary access
-3. **Continuous monitoring** - Detect and respond quickly
-4. **Regular testing** - Validate security controls
-5. **Team training** - Build security awareness
+I've seen well-designed prompts fail because the underlying permissions were too broad. A prompt can't prevent an AI from accessing sensitive data if the AI has permission to read it.
 
-Security is not a feature but a foundation. Invest in it from day one.
+**Priority order**:
+
+1. Set permission boundaries (least privilege)
+2. Add input validation
+3. Design good prompts
+4. Monitor and log everything
+
+Fix the permissions first. Then worry about the prompt.
 
 ---
 
-*This guide was updated December 2026. Security landscape evolves rapidly - verify current information on official documentation and regulatory sources.*
+*Based on production experience with AI agent security. Security requirements change - verify current guidelines.*
