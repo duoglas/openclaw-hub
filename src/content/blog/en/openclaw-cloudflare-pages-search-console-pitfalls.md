@@ -2,6 +2,7 @@
 title: "OpenClaw Hub Launch Postmortem: Cloudflare Pages + Search Console Pitfalls"
 description: "A practical postmortem of deployment and indexing issues: Pages vs Workers, noindex root pages, sitemap routing, and OAuth errors."
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "cloudflare", "search-console", "seo", "guide"]
 category: "guide"
 lang: "en"

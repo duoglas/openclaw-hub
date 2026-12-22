@@ -2,6 +2,7 @@
 title: "Claude API Access Strategy for Mainland Users (Business-Safe Approach)"
 description: "A practical strategy for mainland teams to access Claude API through compliant architecture, routing, and fallback planning."
 pubDate: 2026-02-10
+noindex: true
 tags: ["claude", "api", "mainland", "strategy"]
 category: "tutorial"
 lang: "en"

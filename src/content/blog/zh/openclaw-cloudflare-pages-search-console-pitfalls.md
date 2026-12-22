@@ -2,6 +2,7 @@
 title: "OpenClaw Hub 上线复盘：Cloudflare Pages + Search Console 常见坑"
 description: "从部署失败、sitemap、noindex 到 API 授权，这篇复盘总结了 OpenClaw Hub 实战中的关键坑位与修复方案。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "cloudflare", "search-console", "seo", "guide"]
 category: "guide"
 lang: "zh"

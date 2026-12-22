@@ -18,7 +18,7 @@ export async function getStaticPaths() {
     .normalize('NFKC')
     .replace(/[\s_]+/g, '-')
     .replace(/-+/g, '-');
-  const posts = (await getCollection('blog')).filter(p => p.data.lang === 'zh');
+  const posts = (await getCollection('blog')).filter(p => p.data.lang === 'zh' && !p.data.noindex);
   const tags = new Map<string, string>();
   posts.forEach((p) => p.data.tags?.forEach((t) => {
     const slug = tagRouteSlug(t);
@@ -30,7 +30,7 @@ export async function getStaticPaths() {
 const { tag } = Astro.params;
 const { sourceTag = tag } = Astro.props;
 const posts = (await getCollection('blog'))
-  .filter((p) => p.data.lang === 'zh' && p.data.tags?.some((entry) => tagRouteSlug(entry) === tag))
+  .filter((p) => p.data.lang === 'zh' && !p.data.noindex && p.data.tags?.some((entry) => tagRouteSlug(entry) === tag))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const tagLabels: Record<string, string> = {
