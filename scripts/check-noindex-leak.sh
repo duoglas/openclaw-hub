@@ -36,12 +36,21 @@ has_noindex_meta() {
 
 while IFS= read -r f; do
   [ -f "$f" ] || continue
-  checked_total=$((checked_total + 1))
 
   lang=""
   case "$f" in
-    dist/en/*) lang="en"; checked_en=$((checked_en + 1)) ;;
-    dist/zh/*) lang="zh"; checked_zh=$((checked_zh + 1)) ;;
+    dist/en/*) lang="en" ;;
+    dist/zh/*) lang="zh" ;;
+  esac
+
+  # Tag pages intentionally carry noindex,follow; they are not leaks.
+  case "$f" in
+    */blog/tag/*) continue ;;
+  esac
+  checked_total=$((checked_total + 1))
+  case "$lang" in
+    en) checked_en=$((checked_en + 1)) ;;
+    zh) checked_zh=$((checked_zh + 1)) ;;
   esac
 
   if has_noindex_meta "$f"; then

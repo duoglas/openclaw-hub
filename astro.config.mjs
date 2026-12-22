@@ -1,12 +1,15 @@
-import { defineConfig } from 'astro/config';
-import sitemap from '@astrojs/sitemap';
+import { defineConfig } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 
 export default defineConfig({
-  site: 'https://kuoo.uk',
+  site: "https://kuoo.uk",
   integrations: [sitemap({
-    exclude: ['/zh/blog/tag/**', '/en/blog/tag/**'],
+    filter: (url) => {
+      const path = new URL(url).pathname;
+      return !path.startsWith("/en/blog/tag/") && !path.startsWith("/zh/blog/tag/");
+    },
   })],
   markdown: {
-    shikiConfig: { theme: 'github-dark' },
+    shikiConfig: { theme: "github-dark" },
   },
 });
