@@ -2,7 +2,7 @@
 title: "Enterprise AI Automation Guide: Building Production-Ready Multi-Agent Systems in 2026"
 description: "How to build reliable AI automation systems for enterprise use. Architecture patterns, deployment strategies, and real-world case studies."
 pubDate: 2026-12-11
-tags: ["enterprise", "automation", "ai-agents", "multi-agent", "production"]
+tags: ["enterprise", "automation", "ai-agent", "multi-agent", "production"]
 author: "Kuoo Team"
 ---
 

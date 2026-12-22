@@ -2,8 +2,9 @@
 title: "2026 年 AI 智能体框架对比：OpenClaw vs LangChain vs AutoGen"
 description: "详细对比构建智能应用的 AI 智能体框架。架构、扩展性、社区和企业采用分析。"
 pubDate: 2026-12-09
-tags: ["对比", "AI 智能体", "OpenClaw", "LangChain", "AutoGen"]
+tags: ["对比", "AI 智能体", "openclaw", "langchain", "autogen"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

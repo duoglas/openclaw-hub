@@ -4,6 +4,8 @@ description: "We automated code review with AI for 6 months. Here's what it caug
 pubDate: 2026-12-31
 tags: ["code-review", "ai-tools", "real-data", "automation", "production", "2026"]
 author: "Kuoo Team"
+category: "review"
+lang: "en"
 ---
 
 ## The Experiment

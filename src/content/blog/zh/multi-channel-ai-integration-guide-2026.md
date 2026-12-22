@@ -2,8 +2,9 @@
 title: "多渠道 AI 集成指南：2026 年统一 Telegram、Discord、网页等平台"
 description: "跨多个通信渠道集成 AI 智能体的完整指南。架构模式、实施策略和生产最佳实践。"
 pubDate: 2026-12-19
-tags: ["多渠道", "集成", "Telegram", "Discord", "网页", "2026"]
+tags: ["多渠道", "集成", "telegram", "discord", "网页", "2026"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

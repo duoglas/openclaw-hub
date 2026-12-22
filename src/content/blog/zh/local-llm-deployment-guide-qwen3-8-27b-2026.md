@@ -2,8 +2,9 @@
 title: "本地 LLM 部署指南：在消费级硬件上部署 Qwen3.8-27B"
 description: "在消费级硬件上本地部署 Qwen3.8-27B 的完整指南。量化、性能调优和 2026 年的实用技巧。"
 pubDate: 2026-12-10
-tags: ["本地 LLM", "Qwen", "部署", "指南", "硬件"]
+tags: ["本地 LLM", "qwen", "部署", "指南", "硬件"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

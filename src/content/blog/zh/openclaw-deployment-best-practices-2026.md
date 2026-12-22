@@ -2,8 +2,9 @@
 title: "OpenClaw 部署最佳实践：2026 年生产环境设置指南"
 description: "逐步指南，在生产环境中部署 OpenClaw。基础设施设置、安全加固、监控和扩展策略。"
 pubDate: 2026-12-12
-tags: ["OpenClaw", "部署", "生产环境", "指南", "最佳实践"]
+tags: ["openclaw", "部署", "生产环境", "指南", "最佳实践"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

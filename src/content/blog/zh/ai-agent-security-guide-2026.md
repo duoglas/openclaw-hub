@@ -4,6 +4,7 @@ description: "AI 智能体部署的综合安全指南。威胁建模、访问控
 pubDate: 2026-12-13
 tags: ["安全", "AI 智能体", "生产环境", "威胁建模", "最佳实践"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

@@ -2,7 +2,7 @@
 title: "AI Agent Security Guide: Protecting Production Systems in 2026"
 description: "Comprehensive security guide for AI agent deployments. Threat modeling, access control, input validation, and incident response procedures."
 pubDate: 2026-12-13
-tags: ["security", "ai-agents", "production", "threat-modeling", "best-practices"]
+tags: ["security", "ai-agent", "production", "threat-modeling", "best-practices"]
 author: "Kuoo Team"
 ---
 

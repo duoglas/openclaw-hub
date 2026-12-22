@@ -2,8 +2,10 @@
 title: "2026 年 AI 编程工具对比：最佳编程助手全面评测"
 description: "全面对比 Cursor、Claude Code、GitHub Copilot 等 AI 编程工具。真实基准测试、定价和使用场景。"
 pubDate: 2026-12-08
-tags: ["对比", "编程", "AI 工具", "Cursor", "Claude Code", "GitHub Copilot"]
+tags: ["对比", "编程", "AI 工具", "cursor", "claude-code", "github-copilot"]
 author: "Kuoo 团队"
+category: "review"
+lang: "zh"
 ---
 
 ## 引言

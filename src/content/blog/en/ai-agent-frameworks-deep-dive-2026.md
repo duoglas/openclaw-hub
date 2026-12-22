@@ -2,7 +2,7 @@
 title: "AI Agent Frameworks Deep Dive: Architecture and Implementation 2026"
 description: "Technical deep dive into AI agent frameworks. Architecture patterns, implementation details, performance benchmarks, and production considerations."
 pubDate: 2026-12-17
-tags: ["deep-dive", "architecture", "ai-agents", "frameworks", "implementation", "2026"]
+tags: ["deep-dive", "architecture", "ai-agent", "frameworks", "implementation", "2026"]
 author: "Kuoo Team"
 ---
 

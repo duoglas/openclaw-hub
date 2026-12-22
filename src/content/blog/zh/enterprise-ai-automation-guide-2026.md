@@ -4,6 +4,7 @@ description: "如何为企业业务构建可靠的 AI 自动化系统。架构�
 pubDate: 2026-12-11
 tags: ["企业", "自动化", "AI 智能体", "多智能体", "生产环境"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

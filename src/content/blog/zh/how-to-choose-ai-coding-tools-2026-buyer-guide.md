@@ -4,6 +4,7 @@ description: "全面的 AI 编程工具选择指南。基于需求、团队规�
 pubDate: 2026-12-16
 tags: ["指南", "选择", "AI 工具", "购买", "2026", "决策"]
 author: "Kuoo 团队"
+lang: "zh"
 ---
 
 ## 引言

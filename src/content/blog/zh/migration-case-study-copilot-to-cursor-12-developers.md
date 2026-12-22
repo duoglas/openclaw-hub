@@ -2,7 +2,7 @@
 title: "迁移案例研究：12 名开发者从 GitHub Copilot 迁移到 Cursor"
 description: "6 周迁移，真实时间线，实际生产力数据，诚实的经验教训。什么有效，什么出错了，我们会做什么不同。"
 pubDate: 2026-12-26
-tags: ["迁移", "案例研究", "Copilot", "Cursor", "真实数据", "团队", "2026"]
+tags: ["迁移", "案例研究", "copilot", "cursor", "真实数据", "团队", "2026"]
 author: "Kuoo 团队"
 lang: zh
 ---
