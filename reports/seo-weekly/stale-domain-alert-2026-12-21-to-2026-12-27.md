@@ -1,7 +1,7 @@
 # Stale Domain Weekly Alert
 
 - Week: 2026-12-21 ~ 2026-12-27
-- Generated at: 2026-12-22 13:44 (Asia/Shanghai)
+- Generated at: 2026-12-22 15:49 (Asia/Shanghai)
 - Scanner: scripts/scan-stale-domain.sh
 - Target stale domain: `openhub.plzbite.top`
 

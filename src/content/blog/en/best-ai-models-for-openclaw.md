@@ -4,7 +4,7 @@ title: "Best AI Models for OpenClaw in 2026: Practical Comparison"
 description: "Compare GPT, Claude, Gemini, and local models for OpenClaw. Covers cost, speed, reasoning quality, and which model fits each task."
 pubDate: 2026-02-10
 tags: ["guide", "models", "openclaw"]
-category: "review"
+category: "analysis"
 lang: "en"
 
 ---
