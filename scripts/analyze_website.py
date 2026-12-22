@@ -228,14 +228,14 @@ def build_proposal_package(date_str, collection, gsc_issues, gsc_proposals):
     }
 
 def main():
-    # Use latest available data
-    dirs = sorted(glob.glob(os.path.join(STATE_DIR, "*/")))
-    if not dirs:
+    # Only dated directories with a collection can be analyzed.
+    dates = [os.path.basename(os.path.dirname(path)) for path in
+             glob.glob(os.path.join(STATE_DIR, "????-??-??", "collect.json"))
+             if os.path.isfile(path)]
+    if not dates:
         print("No collection data found")
         sys.exit(1)
-    
-    latest_dir = dirs[-1]
-    date_str = os.path.basename(latest_dir)
+    date_str = max(dates)
     collection = load_collection(date_str)
     
     if not collection:

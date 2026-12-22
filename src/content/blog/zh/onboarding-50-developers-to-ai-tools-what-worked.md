@@ -27,7 +27,7 @@ lang: zh
 我们做的第一件事是为每个人安装 Copilot（最简单的设置）。
 
 **我们做了什么**：
-- 2 小时的 group training session
+- 2 小时的集体培训
 - 创建内部文档
 - 设置 Slack 频道回答问题
 
@@ -43,7 +43,7 @@ lang: zh
 
 "它建议错误的代码"是最常见的抱怨。12 名开发者遇到了这个问题。
 
-**什么有效**：Group training session。开发者从彼此的问题中学习。
+**什么有效**：集体培训。开发者从彼此的问题中学习。
 
 **什么无效**：文档。没人读它。每个人都更喜欢现场培训。
 
@@ -54,12 +54,12 @@ lang: zh
 第二周我们推出了 Cursor，给想要多文件编辑的 20 名开发者。
 
 **我们做了什么**：
-- 1-on-1 training sessions（每个 30 分钟）
+- 一对一培训（每次 30 分钟）
 - 与早期采用者配对编程
 
 **采用率**：到第 4 周结束，18/20 名开发者积极使用 Cursor。
 
-90% 的采用率——比 Copilot 高！这告诉我们：1-on-1 training 对复杂工具更有效。
+90% 的采用率——比 Copilot 高！这告诉我们：一对一培训对复杂工具更有效。
 
 **摩擦点**：
 1. "内存使用太高" - 4 名开发者（16GB RAM MacBooks）
@@ -72,7 +72,7 @@ lang: zh
 
 **什么无效**：配对编程。高级开发者太忙无法帮助。
 
-配对编程超过 50% 的时间被取消——因为高级开发者太忙了。这让我们意识到：配对编程不 scale。
+配对编程超过 50% 的时间被取消——因为高级开发者太忙了。这让我们意识到：配对编程推不开。
 
 ## 第 5-8 周：Claude Code 推出
 
@@ -80,20 +80,20 @@ lang: zh
 
 **我们做了什么**：
 - API 密钥设置和成本跟踪
-- 每周 office hours 回答问题
+- 每周固定答疑时间回答问题
 
 **采用率**：到第 8 周结束，9/10 名开发者积极使用 Claude Code。
 
-90% 的采用率——再次很高！Office hours 起了作用。
+90% 的采用率——再次很高！答疑时间起了作用。
 
 **摩擦点**：
 1. "成本不可预测" - 3 名开发者
 2. "响应时间很慢" - 4 名开发者
-3. "我不知道何时使用它 vs Copilot" - 5 名开发者
+3. "我不知道该用它还是 Copilot" - 5 名开发者
 
-"我不知道何时使用它 vs Copilot"是最常见的抱怨。开发者不确定什么时候该用 Claude Code，什么时候该用 Copilot。
+"不知道该用哪个"是最常见的抱怨。开发者不确定什么时候该用 Claude Code，什么时候该用 Copilot。
 
-**什么有效**：每周 office hours。开发者可以实时提问。
+**什么有效**：每周答疑时间。开发者可以实时提问。
 
 **什么无效**：成本跟踪仪表板。没人检查它。开发者只看到账单时在乎。
 
@@ -107,19 +107,19 @@ lang: zh
 - 新员工强制 AI 工具培训
 - 使用 AI 工具的内部 hackathon
 - AI 辅助成就的认可计划
-- 与 holdouts 的 1-on-1 check-ins
+- 与拒绝者的单独沟通
 
 **采用率**：到第 12 周结束，47/50 名开发者（94%）积极使用至少一个 AI 工具。
 
 94% 的采用率——比我们预期的高！
 
-**Holdouts**：3 名开发者拒绝使用 AI 工具。两名引用伦理担忧，一名更喜欢手动编码。
+**拒绝者**：3 名开发者拒绝使用 AI 工具。两名出于伦理担忧，一名更喜欢手动编码。
 
-**什么有效**：认可计划。分享 AI 辅助 wins 的开发者在团队会议上获得 shoutouts。
+**什么有效**：认可计划。在团队会议上分享 AI 使用成果的开发者会得到公开表扬。
 
 **什么无效**：新员工强制培训。他们反感被强制。自愿出勤率更高。
 
-强制培训是个错误。新员工反感被强制 attend。后来我们改成自愿，出勤率反而更高。
+强制培训是个错误。新员工反感被强制参加。后来我们改成自愿，出勤率反而更高。
 
 ## 真实数字
 
@@ -178,63 +178,63 @@ lang: zh
 **ROI 计算**：
 - 节省时间：508 小时/月 × $75/小时 = $38,100/月
 - 成本：$2,030/月
-- ROI：1,778%
+- ROI：1,777%
 
-这个数字让我很惊讶——ROI 这么高。我们以为会有 500-800%，但实际上是 1,778%。
+这个数字让我很惊讶——ROI 这么高。我们以为会有 500-800%，但实际上是 1,777%。
 
 ## 什么有效
 
-### 1. Group Training Sessions
+### 1. 集体培训
 
-2 小时的 group sessions 比文档更有效。开发者从彼此的问题和用例中学习。
+2 小时的集体培训比文档有效得多。开发者从彼此的问题和用例中学习。
 
-**采用影响**：vs documentation-only rollout +15% 采用率。
+**采用影响**：比只发文档的推广方式高 15% 采用率。
 
-### 2. 1-on-1 Training for Complex Tools
+### 2. 复杂工具用一对一培训
 
-Cursor 和 Claude Code 需要个性化培训。Group sessions 对这些工具不够。
+Cursor 和 Claude Code 需要个性化培训。集体培训对这些工具不够。
 
-**采用影响**：Cursor 90% 采用 vs Copilot 68%（只有 group training）。
+**采用影响**：Cursor 90% 采用 vs Copilot 68%（只有集体培训）。
 
-### 3. Recognition Program
+### 3. 认可计划
 
-分享 AI 辅助 wins 的开发者在团队会议上获得 shoutouts。这创造社会证明并激励其他人采用。
+在团队会议上分享 AI 使用成果的开发者会得到公开表扬。这创造了社会证明，激励其他人采用。
 
 **采用影响**：第 9-12 周 +8% 采用率。
 
-### 4. Weekly Office Hours
+### 4. 每周答疑时间
 
-Claude Code 的实时 Q&A sessions。开发者可以提问并获得即时帮助。
+Claude Code 的实时问答。开发者可以提问并获得即时帮助。
 
 **采用影响**：Claude Code 90% 采用 vs 基于早期趋势预期的 60%。
 
 ## 什么无效
 
-### 1. Documentation
+### 1. 文档
 
 没人读文档。每个人都更喜欢现场培训或询问同事。
 
-**教训**：不要在文档上浪费时间。投资现场培训 instead。
+**教训**：不要在文档上浪费时间，把钱投到现场培训上。
 
-### 2. Pair Programming
+### 2. 配对编程
 
-高级开发者太忙无法帮助。配对编程 sessions 超过 50% 的时间被取消。
+高级开发者太忙无法帮助。配对编程超过一半的场次被取消。
 
-**教训**：配对编程不 scale。使用 1-on-1 training instead。
+**教训**：配对编程推不开。改用一对一培训。
 
-### 3. Mandatory Training for New Hires
+### 3. 新员工强制培训
 
-新员工反感被强制 attend。自愿出勤率高于强制。
+新员工反感被强制参加。自愿的出勤率反而更高。
 
-**教训**：使培训自愿。内在动机比外部压力更有效。
+**教训**：让培训自愿。内在动机比外部压力更有效。
 
-### 4. Cost Tracking Dashboard
+### 4. 成本跟踪仪表板
 
-没人检查成本仪表板。开发者只看到实际账单时在乎。
+没人检查成本仪表板。开发者只在实际看到账单时在乎。
 
-**教训**：不要 build 没人使用的仪表板。通过电子邮件发送每月成本摘要 instead。
+**教训**：别做没人看的仪表板。每月成本摘要用邮件发就行。
 
-## Holdouts
+## 拒绝使用的人
 
 3 名开发者拒绝使用 AI 工具：
 
@@ -258,42 +258,40 @@ Claude Code 的实时 Q&A sessions。开发者可以提问并获得即时帮助�
 
 我们尝试了 4 种培训格式。这是真正有效的：
 
-| 格式 | 出勤率 | 采用影响 | 成本 |
+| 形式 | 出勤率 | 采用影响 | 成本 |
 |------|--------|----------|------|
-| Group session（2hr） | 78% | +15% | $50/session |
-| 1-on-1（30min） | 92% | +22% | $38/person |
-| Office hours（weekly） | 64% | +12% | $25/session |
-| Documentation | 12% | +2% | $0 |
+| 集体培训（2 小时） | 78% | +15% | $50/场 |
+| 一对一（30 分钟） | 92% | +22% | $38/人 |
+| 每周答疑 | 64% | +12% | $25/次 |
+| 文档 | 12% | +2% | $0 |
 
-**最佳 ROI**：1-on-1 training。最高采用影响，合理成本。
+**最佳 ROI**：一对一培训。采用影响最高，成本合理。
 
-**最差 ROI**：Documentation。最低出勤率，最低影响。
+**最差 ROI**：文档。出勤率最低，影响最小。
 
-这个数据很清楚：1-on-1 training 是最佳投资。出勤率 92%，采用影响 +22%。而文档的出勤率只有 12%，采用影响只有 +2%。
+这个数据很清楚：一对一培训是最划算的投资。出勤率 92%，采用影响 +22%。而文档的出勤率只有 12%，采用影响只有 +2%。
 
 ## 底线
 
 向 50 名开发者引入 AI 工具花了 12 周并实现 94% 采用。关键教训：
 
-1. **Group training works** for simple tools（Copilot）
-2. **1-on-1 training works** for complex tools（Cursor、Claude Code）
-3. **Recognition programs** create social proof
-4. **Office hours** provide real-time support
-5. **Documentation is wasted effort** - nobody reads it
-6. **Mandatory training backfires** - make it voluntary
-7. **Not everyone will adopt** - that's okay
+1. 简单工具（Copilot），**集体培训就够了**
+2. 复杂工具（Cursor、Claude Code），**一对一培训才有效**
+3. **认可计划**创造社会证明
+4. **答疑时间**提供实时支持
+5. **写文档基本是白费**——没人读
+6. **强制培训适得其反**——不如自愿参加
+7. **不是每个人都会采用**——没关系
 
-ROI is clear：$38,100/月 in time savings for $2,030/月 in costs. But the real value isn't just time saved - it's code quality, developer satisfaction, and competitive advantage.
-
-Start small. Train actively. Recognize winners. Let holdouts be. Adoption will follow.
+账很明白：每月 $2,030 的成本，换回约 $38,100/月的时间节省。但真正的价值不只是省下的时间——还有代码质量、开发者满意度和竞争力。
 
 如果你正在向团队引入 AI 工具，我的建议是：
 
-- 从 group training 开始（简单工具）
-- 对复杂工具用 1-on-1 training
+- 从集体培训开始（简单工具）
+- 对复杂工具用一对一培训
 - 创建认可计划（社会证明）
-- 提供 office hours（实时支持）
-- 不要浪费时间在文档上
+- 提供每周答疑（实时支持）
+- 不要花大功夫写文档
 - 不要强制培训
 - 不是每个人都会采用——没关系
 
@@ -301,4 +299,4 @@ Start small. Train actively. Recognize winners. Let holdouts be. Adoption will f
 
 ---
 
-*Onboarding data from actual rollout, October-December 2026. Adoption rates from usage analytics. Time savings from developer survey. Cost data from actual invoices.*
+*本文数据来自 2026 年 10–12 月的实际推广过程。采用率来自使用统计，时间节省来自开发者调查，成本数据来自真实账单。*

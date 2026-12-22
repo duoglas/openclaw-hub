@@ -146,7 +146,7 @@ Measured via sprint velocity (story points completed per sprint):
 **ROI calculation**:
 - Time saved: 508 hours/month × $75/hour = $38,100/month
 - Cost: $2,030/month
-- ROI: 1,778%
+- ROI: 1,777%
 
 ## What Worked
 

@@ -129,7 +129,7 @@ AI missed issues that spanned multiple files:
 **Average time to review**: 45 minutes
 **Average time to merge**: 0.9 days
 
-**Time savings**: 60% faster review, 50% faster merge.
+**Time savings**: ~67% faster review, 50% faster merge.
 
 ## The Quality Impact
 
@@ -189,7 +189,7 @@ AI catches technical issues. Humans catch business logic, architecture, and UX i
 
 ### 2. AI Reduces Review Time
 
-AI review cuts review time by 60%. Human reviewers spend less time reading code because AI already flagged issues.
+AI review cuts review time by about 67%. Human reviewers spend less time reading code because AI already flagged issues.
 
 ### 3. AI Catches More Bugs
 
@@ -229,7 +229,7 @@ AI code review is not a replacement for human review. It's an augmentation.
 - Catch technical bugs (security, logic, performance)
 - Review consistently (never gets tired or bored)
 - Find minor issues (style, naming, documentation)
-- Speed up review process (60% faster)
+- Speed up review process (about 67% faster)
 
 **What AI does poorly**:
 - Understand business context
