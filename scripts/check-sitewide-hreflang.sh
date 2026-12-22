@@ -10,7 +10,7 @@ fi
 
 python3 - <<'PY'
 from pathlib import Path
-from urllib.parse import quote, unquote
+from urllib.parse import quote, unquote, unquote_plus
 import re
 
 BASE = "https://kuoo.uk"
@@ -98,13 +98,13 @@ for f in files:
         if key in required and not href.startswith(f"{BASE}/"):
             errors.append(f"{f}: hreflang='{key}' must use absolute kuoo.uk URL, got: {href}")
 
-    if seen.get(lang) and unquote(seen[lang]) != unquote(expected_self):
+    if seen.get(lang) and seen[lang] != expected_self and unquote_plus(seen[lang]) != unquote_plus(expected_self):
         errors.append(f"{f}: hreflang='{lang}' mismatch\n  expected: {expected_self}\n  actual:   {seen[lang]}")
 
-    if seen.get(other_lang) and unquote(seen[other_lang]) != unquote(expected_other):
+    if seen.get(other_lang) and seen[other_lang] != expected_other and unquote_plus(seen[other_lang]) != unquote_plus(expected_other):
         errors.append(f"{f}: hreflang='{other_lang}' mismatch\n  expected: {expected_other}\n  actual:   {seen[other_lang]}")
 
-    if seen.get("x-default") and unquote(seen["x-default"]) != unquote(expected_xdefault):
+    if seen.get("x-default") and seen["x-default"] != expected_xdefault and unquote_plus(seen["x-default"]) != unquote_plus(expected_xdefault):
         errors.append(f"{f}: hreflang='x-default' mismatch\n  expected: {expected_xdefault}\n  actual:   {seen['x-default']}")
 
 if errors:
