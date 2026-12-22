@@ -45,6 +45,8 @@ if (sitemapUrls.size === 0) failures.push('no sitemap URLs found in dist');
 const pages = walk(ROOT);
 for (const file of pages) {
   const route = routeForFile(file);
+  // Tag pages are intentionally noindex and excluded from the sitemap.
+  if (/^\/(en|zh)\/blog\/tag\//.test(route)) continue;
   const expected = `${BASE}${encodeURI(route)}`;
   const result = canonicalFrom(fs.readFileSync(file, 'utf8'));
   if (result.error) {
