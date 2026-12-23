@@ -19,6 +19,12 @@ const guides = posts.filter(p => !isDailySlug(p.id) && !articleSlug(p.id).starts
 ---
 <BaseLayout lang={lang} title={zh ? 'AI 工具与模型实践' : 'AI Tools & Model Guides'} description={zh ? '面向开发者和小型团队的 AI 工具与模型指南：了解 Agent Harness，选择本地模型，检查上下文、权限和自动化流程。保留来源、核对日期和适用限制。' : 'Practical AI tools, agent harnesses and local-model guides. Compare workflows, check permissions and verify automation with sources, dates and explicit limits.'}>
   <HomeHero lang={lang} />
+  <nav class="calculators" aria-label={zh ? '免费计算器' : 'Free calculators'}>
+    <strong>{zh ? '免费计算器' : 'Free calculators'}</strong>
+    <a href={`/${lang}/tools/#cost`}>{zh ? 'API 月成本' : 'API budget'}</a>
+    <a href={`/${lang}/tools/#memory`}>{zh ? '显存估算' : 'VRAM estimate'}</a>
+    <a href={`/${lang}/tools/#paired`}>{zh ? '提示词 A/B 测试' : 'Prompt A/B test'}</a>
+  </nav>
   <FeaturedGuides lang={lang} />
   <section aria-labelledby="latest-guides">
     <div class="section-heading"><h2 id="latest-guides">{zh ? '最新指南与分析' : 'Guides & analysis'}</h2><a href={`/${lang}/blog/`}>{zh ? '全部文章' : 'All articles'} →</a></div>
@@ -41,6 +47,8 @@ const guides = posts.filter(p => !isDailySlug(p.id) && !articleSlug(p.id).starts
   .section-heading { display:flex; gap:12px; align-items:baseline; justify-content:space-between; flex-wrap:wrap; }
   .section-heading h2 { margin:0; border:0; }
   .section-note { color:#526574; font-size:.93rem; margin:.6rem 0 1.1rem; }
+  .calculators { display:flex; flex-wrap:wrap; gap:10px 24px; padding:16px 20px; background:#edf5fa; color:#193a50; border-radius:12px; margin-block:1rem; }
+  .calculators a { color:#155b79; text-decoration:underline; text-underline-offset:3px; }
   .article-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .entry { padding:21px; background:#fff; border:1px solid #dce4ec; border-radius:12px; }
   .date { color:#657488; font-size:.78rem; }

@@ -1,313 +1,73 @@
 ---
-title: "A/B Testing AI Prompts: 6 Months of Real Experiment Data"
-description: "We ran 47 A/B tests on AI prompts over 6 months. Here are the results, including the ones that failed and taught us nothing."
+title: "Prompt A/B tests: what two identical scoreboards hide"
+description: "Compare two prompts on the same 24 tasks. A small Python example reveals which tasks regressed and why equal pass rates can lead to different decisions."
 pubDate: 2026-12-30
-tags: ["ab-testing", "prompt-engineering", "real-data", "experiments", "results", "2026"]
+tags: ["ab-testing", "prompt-engineering", "experiments", "results", "2026"]
 author: "Kuoo Team"
+lang: en
 ---
 
-## Why A/B Test Prompts?
+Prompt A passed 12 of 24 tasks. Prompt B passed 18. Would you ship B if you knew it had stopped handling three cases that A got right?
 
-Most prompt engineering advice is anecdotal: "I tried X and it worked." But anecdote isn't evidence. We wanted real data.
+You cannot recover that information from the two totals. You need the task IDs. This walkthrough uses **two constructed datasets** to show what a paired evaluation can tell you. It is not a report of historical production experiments. The previous claim of 47 tests is not used as evidence here.
 
-Over 6 months, we ran 47 A/B tests on AI prompts. Some worked. Some failed. Some taught us nothing. Here's what we learned.
+## Pick a task with a checkable answer
 
-## The Setup
+Suppose a support tool turns a message into a JSON object. For the input “I was charged twice for order 0072,” you expect exactly two fields: `queue` set to `billing` and `order_id` set to the string `0072`. Converting the ID to a number loses the leading zeros.
 
-**How we tested**:
-- Each test: 2 prompt variants (A and B)
-- Sample size: 50-200 uses per variant
-- Metric: Task completion rate (user confirmed correct answer)
-- Duration: 2-4 weeks per test
-- Traffic split: 50/50 random
+- **A:** “Return the support queue and order ID as JSON. Use billing, delivery or other for the queue. Use null for a missing ID.”
+- **B:** Use A and append “Copy the order ID as a string, preserving leading zeros.”
 
-**Tools**:
-- Custom logging system
-- PostgreSQL for test data
-- Python for analysis
-- Statistical significance: p < 0.05
+Before running either version, freeze the expected answers. Include cases without an ID, ordinary IDs and IDs with leading zeros. Decide what counts as a pass: for example, parse one JSON object, reject extra fields and compare both values and types. A fluent explanation outside the JSON then fails the same way for both prompts.
 
-## The Tests That Worked
+Keep the model revision, decoding settings, tools and task text fixed. Use separate contexts and alternate which prompt runs first. Save one paired result per independent task, including invalid outputs. Do not drop a row because one side returned malformed JSON.
 
-### Test 1: Structured Output vs Free Form
+## Read the disagreements
 
-**Hypothesis**: Structured output (lists, tables) improves clarity over free-form text.
+These are hypothetical outcomes, not outputs from the prompts above. Each column represents a separate 24-task scenario.
 
-**Variant A (Control)**:
-```
-Review this code and provide feedback.
-```
+| Outcome on the same task | Set 1 | Set 2 |
+|---|---:|---:|
+| Both pass | 12 | 9 |
+| Only A passes (regression) | 0 | 3 |
+| Only B passes (gain) | 6 | 9 |
+| Both fail | 6 | 3 |
 
-**Variant B (Treatment)**:
-```
-Review this code. Format your response as:
+Both sets improve by **25 percentage points**. In Set 1, B fixes six cases without breaking any previously passing case in this sample. In Set 2, B fixes nine but breaks three. If one of those three routes a billing dispute to the wrong team, the aggregate improvement may be beside the point.
 
-## Critical Issues
-- [issue]: [location]: [fix]
+## Check the arithmetic with Python
 
-## High Priority
-- [issue]: [location]: [fix]
+Save as `paired.py` and run `python3 paired.py`. The script expands the four counts into paired pass/fail rows. For real data, join by unique task ID first; the order of two independently sorted result files is not a reliable join key.
 
-## Suggestions
-- [suggestion]
-```
-
-**Results**:
-| Metric | A | B | Lift | p-value |
-|--------|---|---|------|---------|
-| Completion rate | 67% | 79% | +18% | 0.003 |
-| User rating | 3.2/5 | 4.1/5 | +28% | 0.001 |
-| Time to review | 6.2 min | 4.8 min | -23% | 0.012 |
-
-**Verdict**: ✅ Structured output wins. Clear winner, statistically significant.
-
-**Lesson**: Structure reduces cognitive load. Users know what to expect.
-
-### Test 2: Examples vs No Examples
-
-**Hypothesis**: Including 2-3 examples in the prompt improves output quality.
-
-**Variant A (Control)**:
-```
-Generate unit tests for this function.
-```
-
-**Variant B (Treatment)**:
-````text
-Generate unit tests for this function.
-
-Example test structure:
 ```python
-def test_function_name():
-    # Arrange
-    input = ...
-    # Act
-    result = function(input)
-    # Assert
-    assert result == expected
-```
-````
+from math import comb
 
-**Results**:
-| Metric | A | B | Lift | p-value |
-|--------|---|---|------|---------|
-| Coverage | 62% | 78% | +26% | 0.001 |
-| Edge cases | 23% | 67% | +191% | 0.000 |
-| Test quality | 3.4/5 | 4.2/5 | +24% | 0.008 |
+def paired(both, lost, gained, neither):
+    counts = (both, lost, gained, neither)
+    if any(type(x) is not int or x < 0 for x in counts) or not sum(counts):
+        raise ValueError('need nonnegative counts and at least one task')
+    rows = [(1, 1)] * both + [(1, 0)] * lost + [(0, 1)] * gained + [(0, 0)] * neither
+    a, b = map(sum, zip(*rows))
+    n = gained + lost
+    tail = sum(comb(n, k) for k in range(min(gained, lost) + 1))
+    p = min(1.0, 2 * tail / 2**n)
+    return a, b, len(rows), lost, round(p, 5)
 
-**Verdict**: ✅ Examples win, especially for edge cases.
-
-**Lesson**: Show, don't tell. Examples are worth the extra tokens.
-
-### Test 3: Constraint Lists vs Implicit Constraints
-
-**Hypothesis**: Explicit constraint lists prevent common mistakes better than implicit ones.
-
-**Variant A (Control)**:
-```
-Refactor this code to be more readable.
+print(paired(12, 0, 6, 6))
+print(paired(9, 3, 9, 3))
 ```
 
-**Variant B (Treatment)**:
-```
-Refactor this code to be more readable.
+The columns are A passes, B passes, total tasks, regressions and a two-sided exact McNemar p-value.
 
-Constraints:
-- Don't change public API
-- Don't add dependencies
-- Keep tests passing
-- Preserve performance characteristics
+```text
+(12, 18, 24, 0, 0.03125)
+(12, 18, 24, 3, 0.146)
 ```
 
-**Results**:
-| Metric | A | B | Lift | p-value |
-|--------|---|---|------|---------|
-| API preserved | 72% | 96% | +33% | 0.000 |
-| Tests passing | 68% | 94% | +38% | 0.000 |
-| Performance preserved | 71% | 92% | +30% | 0.001 |
+Under the null, conditional on a disagreement, either version is equally likely to win. With independent pairs, six wins in one direction and none in the other has a two-sided probability of `2 / 64`. The second set has twice as many disagreements and a less one-sided split. If you chose a 5% threshold in advance, only the first clears it. The second result does not prove a tie. Neither result tells you the probability that B is better.
 
-**Verdict**: ✅ Explicit constraints win decisively.
+## What to do with the three regressions
 
-**Lesson**: The model can't read your mind. Tell it what not to do.
+Inspect the lost task IDs before changing the prompt. If the input lacked an order number and B turned a date into an ID, add a missing-ID acceptance case. Keep the old failures as regression tests and use a fresh holdout to estimate performance after tuning.
 
-### Test 4: Role Assignment vs Direct Instructions
-
-**Hypothesis**: Assigning a role ("You are a senior engineer...") improves output quality.
-
-**Variant A (Control)**:
-```
-Review this code for bugs.
-```
-
-**Variant B (Treatment)**:
-```
-You are a senior software engineer with 15 years of experience.
-Review this code for bugs.
-```
-
-**Results**:
-| Metric | A | B | Lift | p-value |
-|--------|---|---|------|---------|
-| Bugs found | 3.1 avg | 3.3 avg | +6% | 0.34 |
-| False positives | 38% | 36% | -5% | 0.41 |
-| User rating | 3.5/5 | 3.6/5 | +3% | 0.29 |
-
-**Verdict**: ❌ No significant difference. Role assignment doesn't help.
-
-**Lesson**: Role assignment is mostly theater. The model doesn't "become" a senior engineer. Save your tokens.
-
-### Test 5: Step-by-Step vs Direct Answer
-
-**Hypothesis**: Asking for step-by-step reasoning improves accuracy on complex tasks.
-
-**Variant A (Control)**:
-```
-What's the time complexity of this algorithm?
-```
-
-**Variant B (Treatment)**:
-```
-What's the time complexity of this algorithm?
-Think through it step by step before answering.
-```
-
-**Results**:
-| Metric | A | B | Lift | p-value |
-|--------|---|---|------|---------|
-| Accuracy | 71% | 84% | +18% | 0.002 |
-| Response time | 2.1s | 4.3s | +105% | <0.001 |
-| User satisfaction | 3.8/5 | 4.2/5 | +11% | 0.04 |
-
-**Verdict**: ✅ Step-by-step wins on accuracy, but doubles response time.
-
-**Lesson**: Chain-of-thought helps, but it's slower. Use for complex tasks, not simple ones.
-
-## The Tests That Failed
-
-### Test 6: Politeness Boost
-
-**Hypothesis**: Being polite ("please", "thank you") improves output quality.
-
-**Variant A**: "Fix this bug."
-**Variant B**: "Please fix this bug. Thank you!"
-
-**Results**: No significant difference (p=0.67).
-
-**Lesson**: The model doesn't care about politeness. Skip the pleasantries.
-
-### Test 7: ALL CAPS EMPHASIS
-
-**Hypothesis**: Capitalizing key words improves attention.
-
-**Variant A**: "Focus on security issues."
-**Variant B**: "Focus on SECURITY issues."
-
-**Results**: No significant difference (p=0.52).
-
-**Lesson**: Caps don't help. The model already pays attention to all words.
-
-### Test 8: Exclamation Points
-
-**Hypothesis**: Enthusiasm ("Do this!") improves engagement.
-
-**Variant A**: "Review this code."
-**Variant B**: "Review this code!"
-
-**Results**: No significant difference (p=0.73).
-
-**Lesson**: Punctuation doesn't affect output quality.
-
-## The Surprising Results
-
-### Test 9: Fewer Tokens vs More Tokens
-
-**Hypothesis**: More detailed prompts produce better output.
-
-**Variant A (Short)**: 47 tokens
-**Variant B (Long)**: 312 tokens (added context, examples, constraints)
-
-**Results**:
-| Metric | A | B | Lift |
-|--------|---|---|------|
-| Completion rate | 64% | 81% | +27% |
-| Response time | 1.8s | 2.4s | +33% |
-| Token cost | $0.002 | $0.013 | +550% |
-
-**Verdict**: Longer prompts are better, but 6x more expensive.
-
-**Lesson**: There's a sweet spot. 200-400 tokens is optimal. Beyond that, diminishing returns.
-
-### Test 10: Model Temperature
-
-**Hypothesis**: Lower temperature (more deterministic) improves consistency.
-
-**Variant A**: temperature=0.2
-**Variant B**: temperature=0.7
-
-**Results**:
-| Metric | A | B | Lift |
-|--------|---|---|------|
-| Consistency | 94% | 78% | +21% |
-| Creativity | 2.1/5 | 4.3/5 | +105% |
-| User preference | 41% | 59% | - |
-
-**Verdict**: Depends on the task. Low temp for code review, high temp for creative work.
-
-**Lesson**: One size doesn't fit all. Match temperature to task type.
-
-## What We Learned
-
-### 1. Structure Beats Brevity
-
-Structured prompts (lists, tables, formats) consistently outperform free-form. Users know what to expect, and the model produces more consistent output.
-
-### 2. Examples Are Worth the Tokens
-
-Including 2-3 examples improves output quality by 20-40%. The extra tokens are worth it.
-
-### 3. Explicit Constraints Prevent Mistakes
-
-Telling the model what NOT to do is as important as telling it what to do. Constraint lists reduce errors by 30-50%.
-
-### 4. Theater Doesn't Work
-
-Role assignment, politeness, capitalization, exclamation points - none of these matter. Save your tokens for substance.
-
-### 5. Chain-of-Thought Helps, But It's Slow
-
-Step-by-step reasoning improves accuracy on complex tasks, but doubles response time. Use selectively.
-
-### 6. There's a Sweet Spot
-
-200-400 tokens is optimal for most prompts. Shorter is too vague, longer is wasteful.
-
-## The 47 Tests Summary
-
-| Category | Tests | Won | Lost | Tied |
-|----------|-------|-----|------|------|
-| Structure | 8 | 7 | 1 | 0 |
-| Examples | 6 | 5 | 1 | 0 |
-| Constraints | 5 | 5 | 0 | 0 |
-| Role/Theater | 7 | 0 | 7 | 0 |
-| Chain-of-Thought | 4 | 3 | 1 | 0 |
-| Length | 5 | 4 | 1 | 0 |
-| Temperature | 3 | 2 | 0 | 1 |
-| Other | 9 | 5 | 3 | 1 |
-| **Total** | **47** | **31** | **14** | **2** |
-
-**Win rate: 66%**. Most "obvious" advice works. Most "theater" advice doesn't.
-
-## The Bottom Line
-
-Prompt engineering is empirical, not intuitive. What feels right isn't always what works. What works is:
-
-1. **Structure** (lists, tables, formats)
-2. **Examples** (show, don't tell)
-3. **Constraints** (what not to do)
-4. **Substance** (skip the theater)
-
-Test your prompts. Measure results. Iterate. That's the only way to know what works.
-
----
-
-*47 A/B tests conducted June-December 2026. Sample sizes 50-200 per variant. Statistical significance at p < 0.05. Full data available on request.*
+Repeated samples of one ticket are not independent tickets. Near-duplicates from one incident also distort this calculation. If the two versions saw different users rather than the same tasks, this paired test does not apply. For a rollout, report failure severity, latency and [cost per verified success](/en/blog/cutting-ai-costs-67-percent-optimization-journey/) alongside the scores.

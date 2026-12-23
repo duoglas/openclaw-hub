@@ -1,0 +1,66 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import client from './calculators.mjs?raw';
+const { lang } = Astro.props;
+const t = (zh: string, en: string) => lang === 'zh' ? zh : en;
+const title = t('AI 工程计算器：API 成本、显存与提示词 A/B 测试', 'AI calculators: API cost, GPU memory and prompt A/B testing');
+const description = t('用自己的参数估算模型调用月费、权重与 KV 缓存占用，或比较两版提示词在同一批任务上的通过率。计算在浏览器本地完成。', 'Plan a monthly API budget, estimate weight and KV cache memory, or compare two prompts on paired tasks. Calculations run in your browser.');
+const field = (label:string, value:number, min=0, max=1e9, step:number|'any'=1) => ({label,value,min,max,step});
+const panels = [
+  {
+    id:'cost', name:t('API 月成本','Monthly API cost'),
+    intro:t('单价按每百万 token 的美元数填写。示例价格仅用于演算，实际费率请查账单。','Enter USD per million tokens. These are examples, not live rates. Use your invoice for actual prices.'),
+    fields:[field(t('每月任务数','Tasks per month'),10000,1),field(t('每次输入 token','Input tokens per call'),4000),field(t('每次输出 token','Output tokens per call'),1000),field(t('输入单价 ($/百万)','Input ($/million)'),1,0,1e6,'any'),field(t('输出单价 ($/百万)','Output ($/million)'),6,0,1e6,'any'),field(t('完整答案命中率 (%)','Full response hits (%)'),30,0,100,'any'),field(t('缓存月租 ($)','Monthly cache fee ($)'),24,0,1e9,'any'),field(t('每千次查询费 ($)','Lookup fee per 1,000 ($)'),0.2,0,1e6,'any')],
+    results:[t('使用缓存 ($/月)','With cache ($/mo)'),t('不使用缓存 ($/月)','Without cache ($/mo)'),t('节省额，负数为多花 ($)','Savings, negative = loss ($)')],
+    note:t('每次任务原本调用一次。缓存后月费 = 原调用费 × 未命中率 + 月租 + 全部查询费。示例中命中率降到 26% 就不再省钱。前缀折扣不等于免掉整次调用；此处不含重试和税费。','One call per task. Cached cost = baseline × miss rate + rent + all lookups. Try 26% hits to break even. Prefix discounts do not avoid the whole call. Retries and taxes are excluded.'),
+    guide:'cutting-ai-costs-67-percent-optimization-journey',link:t('比较每个成功任务的成本','Compare cost per successful task')
+  },
+  {
+    id:'memory',name:t('显存估算','GPU memory estimate'),
+    intro:t('适用于全部权重驻留、每层使用相同完整注意力结构的模型。请从模型配置中查 KV 头数，而不是查询头数。','Assumes resident weights and uniform full attention. Look up the KV head count in the model config, not the query head count.'),
+    fields:[field(t('总参数量 (十亿 / B)','Total parameters (B)'),8,0.001,10000,'any'),field(t('每参数有效位数','Effective bits per weight'),4.5,0.1,64,'any'),field(t('层数','Layers'),32,1,1000),field(t('每层 KV 头数','KV heads per layer'),8,1,4096),field(t('每头维度','Head dimension'),128,1,8192),field(t('每条序列 token 数','Tokens per sequence'),8192,1,10000000),field(t('并发序列数','Concurrent sequences'),1,1,10000),field(t('KV 每元素字节数','Bytes per KV element'),2,0.125,8,'any'),field(t('额外预留 (GiB)','Extra reserve (GiB)'),2,0,1e5,'any')],
+    results:[t('预估合计 (GiB)','Estimated total (GiB)'),t('模型权重 (GiB)','Weights (GiB)'),t('KV 缓存 (GiB)','KV cache (GiB)')],
+    note:t('权重字节 = 参数量 × 有效位数 ÷ 8。KV 字节 = 2 × 层数 × KV 头数 × 每头维度 × token 数 × 并发数 × 每元素字节数。1 GiB = 2³⁰ 字节。示例上下文翻倍，KV 多占 1 GiB。预留量由你指定，不能保证一定装得下。滑动窗口、混合结构、CPU 分层卸载不适用。','Weight bytes = parameters × bits / 8. KV bytes = 2 × layers × KV heads × head dimension × tokens × sequences × bytes per element. One GiB is 2³⁰ bytes. Double the example context to add 1 GiB. Reserve is your assumption, not a fit guarantee. Not for sliding windows, hybrid attention or CPU offload.'),
+    guide:'ai-guide-qwen-local-model-selection',link:t('核对本地模型与运行条件','Check local model requirements')
+  },
+  {
+    id:'paired',name:t('提示词 A/B 测试','Prompt A/B test'),
+    intro:t('同一批题，每题在 A 和 B 上各跑一次。按题号对齐，每题只进入一格。分给不同用户的两组流量不能用这个检验。','Run A and B on the same tasks. Match task IDs and count each pair once. This is not for separate groups of users.'),
+    fields:[field(t('两版都通过','Both pass'),12),field(t('只有 A 通过（退步）','Only A passes (lost)'),0),field(t('只有 B 通过（改进）','Only B passes (gained)'),6),field(t('两版都失败','Both fail'),6)],
+    results:[t('B − A（百分点）','B − A (percentage points)'),t('双侧精确 p 值','Two-sided exact p-value'),t('配对任务总数','Paired tasks')],
+    note:t('差值 = (改进数 − 退步数) ÷ 总题数 × 100。精确 McNemar 检验只对分歧题计算双侧二项概率，假定各题独立、零假设下两边等可能。试填 9、3、9、3：差值不变，但有 3 道退步。p 值不是新版胜出的概率。','Difference = (gained − lost) / total × 100. Exact McNemar uses a two-sided binomial test on discordant pairs, assuming independent tasks and equally likely directions under the null. Try 9, 3, 9, 3: same lift but three regressions. The p-value is not the probability B wins.'),
+    guide:'ab-testing-ai-prompts-6-months-of-real-experiment-data',link:t('检查分歧题与退步案例','Inspect paired regressions')
+  }
+];
+---
+<BaseLayout lang={lang} title={title} description={description}>
+  <div class="lab">
+    <h1>{title}</h1>
+    <p>{t('修改任一示例数字，即时查看结果。计算器不发送或保存输入。','Edit any example value to recalculate. The calculators do not send or save your inputs.')}</p>
+    <div class="jump">{panels.map(p => <a href={`#${p.id}`}>{p.name}</a>)}</div>
+    <noscript>{t('请启用 JavaScript 使用计算器。','Enable JavaScript for interactive results.')}</noscript>
+    {panels.map((p,i) => <section id={p.id} data-calculator={p.id}>
+      <h2><span>0{i+1}</span>{p.name}</h2><p>{p.intro}</p>
+      <div class="fields">{p.fields.map(f => <label>{f.label}<input type="number" required value={f.value} min={f.min} max={f.max} step={f.step} /></label>)}</div>
+      <p hidden data-error role="alert">{t('请检查空值、负数和输入范围。','Check for empty, negative or out-of-range values.')}{p.id==='paired' && t('至少 1 题，分歧题合计最多 2000 道。','At least one task; at most 2,000 discordant pairs.')}</p>
+      <div class="results" aria-live="polite">{p.results.map(label => <div>{label}<output aria-label={label}>—</output></div>)}</div>
+      <p>{p.note}</p><div class="actions"><a href={`/${lang}/blog/${p.guide}/`}>{p.link} →</a><button type="button">{t('恢复示例','Reset example')}</button></div>
+    </section>)}
+  </div>
+  <script type="module" is:inline set:html={client}></script>
+</BaseLayout>
+<style>
+  .lab { max-width:960px;margin:auto;color:#19374d;line-height:1.65; }
+  .jump,.actions { display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px; }
+  .actions { justify-content:space-between; }
+  .lab a { color:#095e77;text-decoration:underline;text-underline-offset:4px; }
+  section { margin:24px 0;background:white;padding:clamp(16px,3vw,32px);border:1px solid #cadbe4;border-radius:16px;scroll-margin-top:100px; }
+  h2 { margin:0;border:0; } h2 span { font-size:16px;color:#087575;margin-right:14px;font-variant-numeric:tabular-nums; }
+  .fields,.results { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr));gap:16px;font-size:14px; }
+  label { display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0; }
+  input,button { font:inherit;font-size:16px;min-height:44px;color:inherit;background:white;border:1px solid #91aebd;border-radius:8px;padding:8px 12px;box-sizing:border-box; }
+  input { width:100%; } input:invalid { border-color:#ba2929; } button { cursor:pointer; } button:hover { background:#effafa; }
+  .results { background:#12364a;color:#d5ebf1;margin:20px 0;border-radius:12px;padding:18px; }
+  output { display:block;color:white;font:600 1.4rem/1.6 system-ui;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+  [data-error] { color:#992020; }
+</style>
