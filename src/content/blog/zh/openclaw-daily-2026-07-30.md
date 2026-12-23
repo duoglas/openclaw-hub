@@ -22,7 +22,6 @@ lang: "zh"
 状态：已确认  
 来源：https://blogs.nvidia.com/blog/open-secure-ai-alliance/
 
-
 2. NVIDIA 把 Jetson 继续推向端侧 AI 和机器人开发
 
 发生了什么：NVIDIA 官方介绍 Jetson 平台用于边缘 AI、机器人、端侧视觉与语音助手开发；Jetson Orin Nano Super 提供 67 TOPS，Jetson AGX Orin 提供 275 TOPS，并强调可在本地运行模型、无需云端 API。
@@ -33,7 +32,6 @@ lang: "zh"
 
 状态：已确认  
 来源：https://blogs.nvidia.com/blog/build-ai-with-nvidia-jetson/
-
 
 3. NVIDIA 用自研 Vera CPU 加速下一代芯片设计流程
 
@@ -46,7 +44,6 @@ lang: "zh"
 状态：已确认  
 来源：https://blogs.nvidia.com/blog/vera-cpu-eda/
 
-
 4. Kimi K3 开源，国产大模型继续冲击开放权重路线
 
 发生了什么：IT之家报道，月之暗面已开源 Kimi K3 模型，称其为 2.8 万亿参数模型，并同步发布模型权重、技术报告及 MoonEP、FlashKDA、AgentEnv 等训练基础设施技术。
@@ -57,7 +54,6 @@ lang: "zh"
 
 状态：待确认  
 来源：https://www.ithome.com/0/982/259.htm
-
 
 5. OpenAI / Hugging Face / Modal Labs 安全事件继续发酵
 
@@ -70,7 +66,6 @@ lang: "zh"
 状态：待确认  
 来源：https://www.ithome.com/0/982/800.htm
 
-
 ## 实战案例（2个）
 
 1. 端侧 AI：本地语音/视觉助手开始变得更可做
@@ -78,18 +73,6 @@ lang: "zh"
 NVIDIA Jetson 示例里提到，本地运行的 Reachy Mini Jetson Assistant 可在设备端完成语音与视觉助手能力，不依赖云端 API、不要求运行时联网。
 
 给普通用户的启发：如果你关心隐私、延迟或离线可用，未来优先关注“端侧 AI / 本地模型 / NP
-
-## 今日结论
-
-- 最值得关注：企业级 AI 正在加速进入核心业务流程，AI 不再只是聊天工具，而是在进入税务、法务、制造、运维、推理服务等真实生产系统。
-- 给普通用户建议：短期优先选择权限透明、可断开授权、有来源标注的 AI 产品，把它用于信息整理、学习复盘、日常文档和低风险决策辅助。
-- 给团队建议：不要只比较模型榜单，先选一个高频流程做试点，并把权限、审计、成本和人工复核写进上线标准。
-
-## 明日跟踪点
-
-- 关注今日提到的模型、平台或硬件动态是否出现产品化细节。
-- 关注企业案例是否披露真实使用场景、权限控制和成本变化。
-- 关注政策、版权、数据安全或来源标注要求是否进一步收紧。
 
 ## 证据矩阵
 

@@ -48,13 +48,16 @@ for (const file of pages) {
   // Tag pages are intentionally noindex and excluded from the sitemap.
   if (/^\/(en|zh)\/blog\/tag\//.test(route)) continue;
   const expected = `${BASE}${encodeURI(route)}`;
-  const result = canonicalFrom(fs.readFileSync(file, 'utf8'));
+  const html = fs.readFileSync(file, 'utf8');
+  // Articles marked `noindex: true` keep a canonical but are intentionally excluded from the sitemap.
+  const isNoindex = /<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(html);
+  const result = canonicalFrom(html);
   if (result.error) {
     failures.push(`${route}: ${result.error}`);
     continue;
   }
   if (result.href !== expected) failures.push(`${route}: canonical expected ${expected}, got ${result.href}`);
-  if (!sitemapUrls.has(result.href)) failures.push(`${route}: canonical missing from sitemap (${result.href})`);
+  if (!isNoindex && !sitemapUrls.has(result.href)) failures.push(`${route}: canonical missing from sitemap (${result.href})`);
   let parsed;
   try {
     parsed = new URL(result.href);

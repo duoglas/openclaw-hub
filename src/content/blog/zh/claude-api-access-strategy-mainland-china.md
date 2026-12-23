@@ -2,6 +2,7 @@
 title: "中国大陆团队的 Claude API 接入策略（面向业务稳定）"
 description: "给大陆团队的 Claude API 实操策略：可用性架构、合规边界、fallback 方案与运维要点。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["claude", "api", "大陆", "策略"]
 category: "tutorial"
 lang: "zh"

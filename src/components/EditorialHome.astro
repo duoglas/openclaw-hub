@@ -14,7 +14,7 @@ const zh = lang === 'zh';
 const posts = (await getCollection('blog')).filter(p => p.data.lang === lang);
 const newest = [...posts].sort((a,b) => b.data.pubDate.valueOf()-a.data.pubDate.valueOf());
 const daily = newest.find(p => isDailySlug(p.id));
-const guides = posts.filter(p => !isDailySlug(p.id) && !articleSlug(p.id).startsWith('openclaw-weekly-'))
+const guides = posts.filter(p => !p.data.noindex && !isDailySlug(p.id) && !articleSlug(p.id).startsWith('openclaw-weekly-'))
   .sort((a,b) => (b.data.updatedDate ?? b.data.pubDate).valueOf()-(a.data.updatedDate ?? a.data.pubDate).valueOf()).slice(0,9);
 ---
 <BaseLayout lang={lang} title={zh ? 'AI 工具与模型实践' : 'AI Tools & Model Guides'} description={zh ? '面向开发者和小型团队的 AI 工具与模型指南：了解 Agent Harness，选择本地模型，检查上下文、权限和自动化流程。保留来源、核对日期和适用限制。' : 'Practical AI tools, agent harnesses and local-model guides. Compare workflows, check permissions and verify automation with sources, dates and explicit limits.'}>

@@ -2,6 +2,7 @@
 title: "Telegram AI Automation for Business: A High-Conversion Playbook"
 description: "How businesses use Telegram + AI agents to speed up sales, support, and operations with clear conversion paths."
 pubDate: 2026-02-10
+noindex: true
 tags: ["telegram", "ai", "automation", "business"]
 category: "guide"
 lang: "en"

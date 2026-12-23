@@ -108,16 +108,6 @@ Amazon 介绍其 Agentic AI 方法：将基础模型、编排逻辑、工具控�
 来源：
 https://www.aboutamazon.com/news/aws/how-amazon-builds-ai-agents
 
-## 今日结论
-
-- 最值得关注：企业级 AI 正在加速进入核心业务流程，AI 不再只是聊天工具，而是在进入税务、法务、制造、运维、推理服务等真实生产系统。
-- 给普通用户建议：短期优先选择权限透明、可断开授权、有来源标注的 AI 产品，把它用于信息整理、学习复盘、日常文档和低风险决策辅助。
-- 给团队建议：不要只比较模型榜单，先选一个高频流程做试点，并把权限、审计、成本和人工复核写进上线标准。
-## 明日跟踪点
-
-- 关注今日提到的模型、平台或硬件动态是否出现产品化细节。
-- 关注企业案例是否披露真实使用场景、权限控制和成本变化。
-- 关注政策、版权、数据安全或来源标注要求是否进一步收紧。
 ## 证据矩阵
 
 - 来源条目 1：Anthropic 发布 Claude Opus 4.8 —— Anthropic 5月28日发布 Claude Opus 4.8，强调编码、智能体任务、专业工作场景表现提升；同时推出 Claude Code 动态工作流、努力程度控制、Messages API 更新。
@@ -125,6 +115,7 @@ https://www.aboutamazon.com/news/aws/how-amazon-builds-ai-agents
 - 来源条目 3：OpenAI 更新 Codex：Windows 端支持 Computer Use —— OpenAI 版本说明显示，Codex 已在 Windows 版 Codex app 支持 Computer Use，可看、点、输入 Windows 应用；同时支持远程控制、使用画像和性能稳定性更新。
 - 来源条目 4：中国—东盟人工智能产业创新中心成立 —— 工信部消息，5月24日中国—东盟人工智能产业创新中心在北京成立，定位为面向东盟的 AI 多边合作平台，重点包括技术研发、产业生态、治理实践、区域能力建设。
 - 来源条目 5：NVIDIA 机器人研究强调 sim-to-real，加速真实世界机器人落地 —— NVIDIA 发布 ICRA 相关研究进展，称 8 篇 NVIDIA Research 论文聚焦机器人从仿真到现实，包括多机械臂调度、跨机器人形态导航、抓取、精密装配、视觉语言动作模型等。
+
 ## 下一步行动（CTA）
 
 - 先读核心定位：[什么是 OpenClaw](/zh/blog/what-is-openclaw/)

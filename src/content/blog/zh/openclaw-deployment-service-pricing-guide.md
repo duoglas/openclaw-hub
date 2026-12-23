@@ -2,6 +2,7 @@
 title: "OpenClaw 部署服务定价指南：套餐设计、交付范围与 ROI"
 description: "面向转化的 OpenClaw 服务定价模板，包含套餐分层、交付边界与咨询型 CTA。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "部署", "定价", "服务"]
 category: "guide"
 lang: "zh"

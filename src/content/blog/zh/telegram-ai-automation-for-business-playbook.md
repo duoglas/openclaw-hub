@@ -2,6 +2,7 @@
 title: "面向业务增长的 Telegram AI 自动化实战手册"
 description: "用 Telegram + AI 智能体加速获客、跟进与运营，打造可转化的自动化业务流程。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["telegram", "ai", "自动化", "业务"]
 category: "guide"
 lang: "zh"

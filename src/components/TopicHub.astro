@@ -6,7 +6,7 @@ interface Props { lang: SiteLanguage; topicId: TopicId; }
 const { lang, topicId } = Astro.props;
 const topic = topics.find(t => t.id === topicId)!;
 const zh = lang === 'zh';
-const posts = (await getCollection('blog')).filter(p => p.data.lang === lang && belongsToTopic(p,topicId))
+const posts = (await getCollection('blog')).filter(p => p.data.lang === lang && !p.data.noindex && belongsToTopic(p,topicId))
  .sort((a,b) => (b.data.updatedDate ?? b.data.pubDate).valueOf()-(a.data.updatedDate ?? a.data.pubDate).valueOf());
 ---
 <BaseLayout lang={lang} title={topic.label[lang]} description={topic.description[lang]}>

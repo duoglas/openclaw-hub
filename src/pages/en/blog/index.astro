@@ -4,7 +4,7 @@ import { getCollection } from 'astro:content';
 import { isDailySlug } from '../../../utils/contentSeries';
 
 const posts = (await getCollection('blog'))
-  .filter(p => p.data.lang === 'en')
+  .filter(p => p.data.lang === 'en' && !p.data.noindex)
   .filter(p => {
     const slug = p.id.replace(/^en\//, '').replace(/\.md$/, '');
     return !isDailySlug(slug) && !slug.startsWith('openclaw-weekly-');

@@ -1,362 +1,271 @@
 ---
-title: "OpenClaw systemd 服务崩溃恢复监控"
-description: "如何监控 OpenClaw systemd 服务、检测崩溃、自动恢复，以及从真实事故中学到的教训。"
-pubDate: 2026-12-31
-tags: ["openclaw", "systemd", "监控", "崩溃恢复", "真实数据", "2026"]
-author: "Kuoo 团队"
-lang: zh
+title: "OpenClaw systemd 服务管理：开机自启、崩溃自动恢复与健康监控（2026）"
+description: "手把手教你将 OpenClaw 配置为 systemd 服务，实现开机自启、进程崩溃自动重启、日志管理与健康检查。全部命令可直接复制使用。"
+pubDate: 2026-02-23
+tags: ["openclaw", "systemd", "部署", "监控", "vps", "教程"]
+category: "guide"
+lang: "zh"
 ---
 
-OpenClaw 是我们在 djvm 上运行的核心服务。它处理 Telegram、飞书和 Discord 机器人。
+# OpenClaw systemd 服务管理：开机自启、崩溃自动恢复与健康监控
 
-当它崩溃时，渠道就会关闭。用户发消息，bot 不响应。
+OpenClaw 部署到 VPS 后，最常见的问题是：**进程半夜崩了怎么办？服务器重启后 OpenClaw 没跟着起来怎么办？**
 
-2026 年 10 月，我们经历了一系列崩溃，原因不明。问题是：我们不知道它何时崩溃，为什么崩溃，或者如何自动恢复。
+如果你还在用 `tmux` 或 `screen` 跑 OpenClaw，是时候升级了。本文教你用 systemd 实现：
 
-这篇文章讲的是我们怎么解决的——监控、检测、自动恢复，以及从 3 次真实事故中学到的教训。
+- ✅ 开机自动启动
+- ✅ 崩溃后 5 秒自动重启
+- ✅ 内存超限自动杀掉防止 OOM
+- ✅ 日志自动轮转不占满磁盘
+- ✅ 健康检查脚本 + 告警
 
-## 问题
+全程约 10 分钟。
 
-我们一开始以为 systemd 的 `Restart=on-failure` 就够了。崩溃时自动重启，对吧？
+## 前置条件
 
-但我们错了。`Restart=on-failure` 只处理崩溃（非零退出）。它不处理：
+- Linux VPS（Ubuntu 22.04/24.04、Debian 12 等）——推荐 [Vultr](https://www.vultr.com/?ref=7566454) 或 [DigitalOcean](https://m.do.co/c/0090e7c2aec0)，国内用户推荐[腾讯云轻量应用服务器](https://curl.qcloud.com/1PS2iJEg)
+- OpenClaw 已安装且能手动运行
+- root 或 sudo 权限
 
-- 服务挂起（无响应但不崩溃）
-- 内存泄漏（逐渐变慢但不停止）
-- 死锁（线程阻塞，服务无响应）
+## 第一步：创建 systemd 服务文件
 
-这些情况下，服务"运行"但实际不工作。systemd 以为一切正常，但用户 experiencing 无响应。
+```bash
+sudo nano /etc/systemd/system/openclaw.service
+```
 
-我们需要更复杂的监控。
-
-## 基础设置
-
-### systemd 配置
+粘贴以下内容（修改 `User` 和路径为你的实际用户名）：
 
 ```ini
 [Unit]
-Description=OpenClaw Gateway
-After=network.target
+Description=OpenClaw AI Agent Gateway
+After=network-online.target
+Wants=network-online.target
 
 [Service]
 Type=simple
-User=duoglas
-WorkingDirectory=/home/duoglas/.openclaw
-ExecStart=/usr/bin/openclaw-gateway
-Restart=on-failure
-RestartSec=5s
+User=你的用户名
+Group=你的用户名
+WorkingDirectory=/home/你的用户名
+ExecStart=/usr/local/bin/openclaw gateway start --foreground
+Restart=always
+RestartSec=5
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+# 环境变量
+Environment=NODE_ENV=production
+Environment=HOME=/home/你的用户名
+
+# 安全加固
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/home/你的用户名
+
+# 资源限制
+MemoryMax=2G
+TasksMax=100
+
+# 日志
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=openclaw
 
 [Install]
 WantedBy=multi-user.target
 ```
 
-**关键设置**：
-- `Restart=on-failure`：崩溃时自动重启
-- `RestartSec=5s`：5 秒后重启
-- `After=network.target`：等待网络可用
+### 关键参数说明
 
-这处理了崩溃，但不处理挂起、内存泄漏、死锁。
+| 参数 | 作用 |
+|------|------|
+| `Restart=always` | 无论什么原因退出都自动重启 |
+| `RestartSec=5` | 重启前等 5 秒，防止 CPU 空转 |
+| `StartLimitBurst=10` | 5 分钟内最多重启 10 次，防止死循环 |
+| `MemoryMax=2G` | 内存超 2GB 自动杀掉，防止拖垮整台机器 |
+| `After=network-online.target` | 等网络就绪再启动（API 连接必须） |
 
-## 监控层
-
-我们设计了 4 层监控：
-
-### 第 1 层：进程健康
-
-**检查**：进程是否运行？
+## 第二步：启用并启动
 
 ```bash
-systemctl is-active openclaw-gateway
+# 重载 systemd 配置
+sudo systemctl daemon-reload
+
+# 设置开机自启
+sudo systemctl enable openclaw
+
+# 立即启动
+sudo systemctl start openclaw
+
+# 检查状态
+sudo systemctl status openclaw
 ```
 
-**告警**：如果 inactive，立即告警。
-
-**工具**：systemd 内置健康检查。
-
-这是最基础的检查——进程是否还在？
-
-### 第 2 层：响应性
-
-**检查**：服务是否响应？
+看到 `Active: active (running)` 就成功了。如果启动失败，查看日志：
 
 ```bash
-# 检查进程是否响应 SIGTERM
-timeout 5 bash -c 'kill -0 $(cat /var/run/openclaw.pid) && echo "alive" || echo "dead"'
+journalctl -u openclaw -n 50 --no-pager
 ```
 
-**告警**：如果无响应，重启服务。
-
-**工具**：自定义脚本 + cron。
-
-这一层检查服务是否"活着"——不仅是进程存在，还要响应信号。
-
-### 第 3 层：应用健康
-
-**检查**：应用是否工作？
+## 第三步：常用管理命令
 
 ```bash
-# 检查 HTTP 端点
-curl -f http://localhost:8080/health || echo "unhealthy"
+# 停止服务
+sudo systemctl stop openclaw
+
+# 重启（改完配置后用）
+sudo systemctl restart openclaw
+
+# 实时查看日志
+journalctl -u openclaw -f
+
+# 查看最近 1 小时日志
+journalctl -u openclaw --since "1 hour ago"
+
+# 查看本次开机以来的日志
+journalctl -u openclaw -b
+
+# 检查是否已设为开机自启
+systemctl is-enabled openclaw
 ```
 
-**告警**：如果 unhealthy，调查并可能重启。
+## 第四步：健康检查脚本
 
-**工具**：自定义健康端点 + 监控。
-
-这一层检查应用是否实际工作——不仅是进程响应，还要能处理请求。
-
-### 第 4 层：业务逻辑
-
-**检查**：业务逻辑是否工作？
+创建简单的健康检查，OpenClaw 挂了就记录日志（可选发告警）：
 
 ```bash
-# 检查 Telegram bot 是否响应
-# 检查飞书 webhook 是否工作
-# 检查 Discord bot 是否连接
+nano ~/openclaw-health-check.sh
 ```
-
-**告警**：如果业务逻辑失败，调查根本原因。
-
-**工具**：自定义健康检查 + 集成测试。
-
-这一层检查业务逻辑是否工作——bot 是否真的在响应消息？
-
-## 真实事故
-
-### 事故 1：静默挂起
-
-**发生了什么**：服务"运行"但无响应。进程存在但不处理请求。
-
-**检测**：用户报告 bot 无响应。我们检查时发现进程运行但不响应。
-
-**根本原因**：死锁在数据库连接池中。线程阻塞，服务无响应。
-
-**修复**：添加响应性检查（第 2 层）。现在如果服务 5 秒内不响应 SIGTERM，自动重启。
-
-**教训**：进程运行不意味着工作。检查响应性。
-
-这个事故让我很沮丧。我们以为"进程运行 = 一切正常"，但事实上，进程可以"运行"但完全无响应。
-
-用户告诉我们"bot 无响应"时，我们检查了进程——它在运行。我们以为没问题，但事实上服务已经死锁了。
-
-### 事故 2：内存泄漏
-
-**发生了什么**：服务逐渐变慢，最终 OOM（out of memory）被杀死。
-
-**检测**：OOM killer 在日志中。但服务在 OOM 前 2 小时已经很慢。
-
-**根本原因**：内存泄漏在消息处理管道中。每条消息泄漏 ~1KB。
-
-**修复**：添加内存监控。如果内存使用 > 80%，警告。如果 > 90%，重启服务。
-
-**教训**：逐渐降级 without monitoring 是不可见的。Track memory usage.
-
-这个事故教会我：逐渐降级比突然崩溃更危险。服务在 2 小时内逐渐变慢，但没人注意到——因为进程"还在运行"。
-
-如果我们有内存监控，在内存使用 > 80% 时告警，就可以在 OOM 之前重启服务，避免用户 experiencing 慢响应。
-
-### 事故 3：配置漂移
-
-**发生了什么**：服务在重启后崩溃。配置在运行时被修改但没有持久化。
-
-**检测**：重启后服务立即崩溃。日志显示配置错误。
-
-**根本原因**：开发者在运行时修改配置但没有保存到磁盘。重启时，旧配置加载，服务崩溃。
-
-**修复**：添加配置验证。启动时验证配置。如果无效，拒绝启动并告警。
-
-**教训**：配置必须版本化和验证。不要依赖运行时修改。
-
-这个事故让我意识到：配置管理很重要。运行时修改配置而不持久化，会导致重启后服务崩溃。
-
-## 自动恢复
-
-### systemd 自动重启
-
-```ini
-Restart=on-failure
-RestartSec=5s
-StartLimitInterval=60s
-StartLimitBurst=3
-```
-
-**含义**：
-- 崩溃时重启
-- 5 秒后重启
-- 如果 60 秒内崩溃 3 次，停止尝试
-
-**问题**：如果服务持续崩溃，systemd 停止尝试。我们需要手动干预。
-
-systemd 的自动重启有个问题：如果服务持续崩溃，它会在 60 秒内尝试 3 次，然后停止。这意味着如果服务有持续的问题（比如配置错误），systemd 会放弃，我们需要手动干预。
-
-### 自定义恢复脚本
 
 ```bash
 #!/bin/bash
-# /usr/local/bin/openclaw-recovery.sh
+# OpenClaw 健康检查
+# 加入 crontab: */5 * * * * /home/你的用户名/openclaw-health-check.sh
 
-SERVICE="openclaw-gateway"
-MAX_RESTARTS=5
-RESTART_COUNT_FILE="/var/run/openclaw-restart-count"
+SERVICE="openclaw"
+LOG_FILE="/home/你的用户名/openclaw-health.log"
 
-# 检查服务状态
-if ! systemctl is-active --quiet $SERVICE; then
-    # 服务宕机
-    COUNT=$(cat $RESTART_COUNT_FILE 2>/dev/null || echo 0)
+if ! systemctl is-active --quiet "$SERVICE"; then
+    TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
+    echo "[$TIMESTAMP] OpenClaw 服务已停止 — systemd 将自动重启" >> "$LOG_FILE"
     
-    if [ $COUNT -ge $MAX_RESTARTS ]; then
-        # 太多重启，告警
-        send_alert "OpenClaw crashed $COUNT times. Manual intervention required."
-        exit 1
-    fi
-    
-    # 重启服务
-    systemctl restart $SERVICE
-    echo $((COUNT + 1)) > $RESTART_COUNT_FILE
-    
-    # 等待服务启动
-    sleep 10
-    
-    # 验证服务运行
-    if systemctl is-active --quiet $SERVICE; then
-        send_alert "OpenClaw restarted successfully (attempt $((COUNT + 1)))"
-    else
-        send_alert "OpenClaw failed to restart (attempt $((COUNT + 1)))"
-    fi
+    # 可选：通过 webhook 发送告警
+    # curl -s -X POST "https://your-webhook-url" \
+    #   -H "Content-Type: application/json" \
+    #   -d "{\"text\": \"⚠️ OpenClaw 在 $(hostname) 上挂了，已触发自动重启\"}"
 fi
 ```
 
-**Cron 设置**：
-```cron
-* * * * * /usr/local/bin/openclaw-recovery.sh
+```bash
+chmod +x ~/openclaw-health-check.sh
+
+# 每 5 分钟检查一次
+(crontab -l 2>/dev/null; echo "*/5 * * * * /home/你的用户名/openclaw-health-check.sh") | crontab -
 ```
 
-**含义**：每分钟检查服务。如果宕机，重启。如果 5 次重启后仍宕机，告警。
+## 第五步：日志轮转
 
-这个脚本处理了 systemd 的问题：它不会在 3 次失败后放弃，而是继续尝试最多 5 次。如果 5 次后仍失败，就告警要求人工干预。
+防止日志把磁盘撑爆：
 
-### 监控集成
+```bash
+# 立即清理，只保留 500MB
+sudo journalctl --vacuum-size=500M
 
-**Prometheus**：
-```yaml
-- alert: OpenClawDown
-  expr: up{job="openclaw"} == 0
-  for: 1m
-  labels:
-    severity: critical
-  annotations:
-    summary: "OpenClaw service is down"
+# 永久限制日志大小
+sudo nano /etc/systemd/journald.conf
+# 找到或添加：
+# SystemMaxUse=500M
+sudo systemctl restart systemd-journald
 ```
 
-**Grafana**：
-- 仪表板显示服务状态、内存使用、响应时间
-- 告警连接到 PagerDuty
+## 第六步：自动更新（可选）
 
-**PagerDuty**：
-- 第 1 层告警：立即叫人
-- 第 2 层告警：每日摘要
-- 第 3 层告警：周报
+```bash
+nano ~/openclaw-update.sh
+```
 
-我们用 Prometheus 收集指标，Grafana 做仪表板，PagerDuty 做告警。这样，问题可以在用户之前被检测到。
+```bash
+#!/bin/bash
+# 每周自动更新 OpenClaw
+LOG="/home/你的用户名/openclaw-update.log"
+TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
 
-## 最佳实践
+echo "[$TIMESTAMP] 开始更新..." >> "$LOG"
+npm update -g openclaw 2>&1 >> "$LOG"
+sudo systemctl restart openclaw
+echo "[$TIMESTAMP] 更新完成" >> "$LOG"
+```
 
-### 1. 多层监控
+```bash
+chmod +x ~/openclaw-update.sh
+# 每周日凌晨 4 点执行
+(crontab -l 2>/dev/null; echo "0 4 * * 0 /home/你的用户名/openclaw-update.sh") | crontab -
+```
 
-不要只检查进程是否运行。检查：
-- 进程健康（第 1 层）
-- 响应性（第 2 层）
-- 应用健康（第 3 层）
-- 业务逻辑（第 4 层）
+## 常见问题排查
 
-每一层都捕获不同类型的问题。单层监控会遗漏问题。
+### 服务启动就失败
 
-### 2. 自动恢复 + 人工干预
+```bash
+journalctl -u openclaw -n 30 --no-pager
 
-自动重启处理 transient failures。但持续失败需要人工干预。设置重启限制并告警。
+# 常见原因：
+# - User/Group 写错了
+# - ExecStart 路径不对
+# - 端口被占用（还有另一个 OpenClaw 进程在跑）
+```
 
-自动重启不是万能的。如果服务有持续的问题（比如配置错误），自动重启会失败。这时候需要人工干预。
+端口被占用时：
 
-### 3. 配置验证
+```bash
+sudo lsof -i :3000
+sudo kill -9 <PID>
+sudo systemctl restart openclaw
+```
 
-启动时验证配置。如果无效，拒绝启动并告警。不要依赖运行时修改。
+### 不停重启（crash loop）
 
-配置验证可以防止"配置漂移"问题——运行时修改配置但不持久化，导致重启后崩溃。
+```bash
+# 查看重启次数
+systemctl show openclaw --property=NRestarts
 
-### 4. 内存监控
+# 重置计数器
+sudo systemctl reset-failed openclaw
+sudo systemctl start openclaw
+```
 
-Track memory usage. If > 80%, warn. If > 90%, restart. Prevents OOM kills.
+### 权限错误
 
-内存监控可以防止 OOM（out of memory）崩溃。在内存使用过高时重启服务，可以避免服务逐渐变慢。
+```bash
+sudo chown -R 你的用户名:你的用户名 /home/你的用户名/.openclaw
+```
 
-### 5. 日志聚合
+## 推荐 VPS
 
-Aggregate logs from all instances. Use Loki or similar. Search across time.
+跑 OpenClaw 24/7 需要稳定的 VPS：
 
-日志聚合让你可以跨时间搜索日志，更容易调试问题。
+- **[腾讯云](https://curl.qcloud.com/1PS2iJEg)** — 国内访问速度最快，轻量应用服务器性价比高，适合大陆用户
+- **[Vultr](https://www.vultr.com/?ref=7566454)** — $6/月起，17 个机房，SSD 性能好
+- **[DigitalOcean](https://m.do.co/c/0090e7c2aec0)** — $6/月起，监控面板好用，快照备份方便
 
-### 6. 测试恢复
+1 核 1GB 内存足够单用户 OpenClaw。如果跑多个 Agent 或大量浏览器自动化，建议升级到 2GB。
 
-Periodically test recovery. Kill the service. Verify it restarts. Verify alerts fire.
+## 总结
 
-定期测试恢复。杀死服务，验证它重启，验证告警触发。
+| 功能 | 方法 |
+|------|------|
+| 开机自启 | `systemctl enable openclaw` |
+| 崩溃自动重启 | 服务文件中 `Restart=always` |
+| 查看日志 | `journalctl -u openclaw -f` |
+| 健康监控 | cron 脚本 + 可选 webhook 告警 |
+| 日志轮转 | journald 大小限制 |
 
-如果你不测试恢复，你不知道恢复是否真的工作。我们定期测试，确保恢复机制可靠。
-
-## 设置指南
-
-### 第 1 周：基础监控
-- systemd 配置
-- 进程健康检查
-- 基本告警
-
-### 第 2 周：响应性检查
-- 自定义健康端点
-- 响应性监控
-- 自动重启
-
-### 第 3 周：应用健康
-- 业务逻辑检查
-- 内存监控
-- 高级告警
-
-### 第 4 周：优化
-- 恢复测试
-- 仪表板细化
-- 告警阈值调整
-
-**总设置时间**：~15 hours  
-**总成本**：$0（uses existing tools）
-
-4 周，15 小时，$0 成本。这个投资回报很高——我们避免了多次服务宕机。
-
-## 底线
-
-监控 OpenClaw systemd 服务需要多层方法：
-
-1. **进程健康**：是否运行？
-2. **响应性**：是否响应？
-3. **应用健康**：是否工作？
-4. **业务逻辑**：是否提供价值？
-
-自动恢复处理 transient failures。人工干预处理持续失败。监控捕捉问题在用户之前。
-
-从基础开始。逐层添加。测试恢复。优化告警。
-
-服务宕机是不可避免的。问题是你多快知道，以及你多快恢复。
-
-如果你正在监控服务，我的建议是：
-
-- 不要只检查进程是否运行
-- 检查响应性、应用健康、业务逻辑
-- 实施自动恢复，但设置重启限制
-- 验证配置，不要依赖运行时修改
-- 监控内存使用
-- 聚合日志
-- 定期测试恢复
-
-这样，你可以在用户之前检测和恢复服务问题。
+配置完成后，你的 OpenClaw 能自动应对崩溃、重启和更新，不用再盯着 tmux 了。
 
 ---
 
-*监控设置基于 djvm 上 OpenClaw 服务的生产经验，2026 年 10-12 月。事故细节来自真实事件。工具：systemd、Prometheus、Grafana、PagerDuty。*
+*从零开始部署？请看 [VPS 完整部署指南](/blog/openclaw-vps-deployment-complete-guide)。*
+
+
+## 延伸阅读
+
+- [消息静默丢失与重复投递排查（2026）](/zh/blog/openclaw-delivery-reliability-silent-loss-replay-fix-2026/)
