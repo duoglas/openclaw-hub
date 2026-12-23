@@ -1,7 +1,7 @@
 ---
 title: "Code Review Automation: 6 Months of AI-Assisted Reviews"
 description: "We automated code review with AI for 6 months. Here's what it caught, what it missed, and whether it replaced human reviewers."
-pubDate: 2026-12-31
+pubDate: 2026-12-14
 tags: ["code-review", "ai-tools", "real-data", "automation", "production", "2026"]
 author: "Kuoo Team"
 category: "review"
@@ -17,7 +17,7 @@ Short answer: No. But it can augment it.
 ## The Setup
 
 **Tool**: Claude Code with custom review prompt
-**Scope**: All pull requests (30-50 per week)
+**Scope**: All pull requests (about 400 per month)
 **Process**: AI reviews first, then human reviewers
 **Duration**: 6 months (July-December 2026)
 
@@ -52,9 +52,9 @@ For each issue: file, line, problem, suggested fix.
 | Unvalidated file upload | Security | AI only | No |
 | Incorrect date handling | Logic | AI + Human | Yes |
 
-**AI caught 12 critical issues. Human reviewers caught 8 of them (67%). AI found 4 that humans missed.**
+**AI caught 12 critical issues. Human reviewers caught 6 of them (50%). AI found 6 that humans missed.**
 
-### High Priority Issues (47 total)
+### High Priority Issues (56 total)
 
 | Category | AI Found | Human Found | Both | AI Only | Human Only |
 |----------|----------|-------------|------|---------|------------|
@@ -66,7 +66,7 @@ For each issue: file, line, problem, suggested fix.
 
 **AI found 47 high-priority issues. Humans found 36. Overlap: 27. AI-only: 20. Human-only: 9.**
 
-### Medium/Low Priority Issues (189 total)
+### Medium/Low Priority Issues (233 total)
 
 AI found 189 medium/low issues. Humans found 142. Overlap: 98. AI-only: 91. Human-only: 44.
 
@@ -115,7 +115,7 @@ AI missed issues that spanned multiple files:
 5. Developer responds
 6. Reviewer approves or requests changes
 
-**Average time to review**: 2.3 hours
+**Average time from PR opened to review completed**: 2.3 hours
 **Average time to merge**: 1.8 days
 
 ### After AI Review (Augmented)
@@ -128,10 +128,10 @@ AI missed issues that spanned multiple files:
 6. Developer responds
 7. Reviewer approves or requests changes
 
-**Average time to review**: 45 minutes
+**Average time from PR opened to review completed**: 45 minutes
 **Average time to merge**: 0.9 days
 
-**Time savings**: ~67% faster review, 50% faster merge.
+**Time savings**: review turnaround ~67% shorter, merge 50% faster. Reviewer reading time dropped from 15-45 minutes to 10-20 minutes.
 
 ## The Quality Impact
 
@@ -175,13 +175,15 @@ Surveyed developers: "Do AI review comments help or hinder?"
 
 ### Human Reviewer Time
 
-- **Before**: 2.3 hours per PR × $75/hour = $172.50 per PR
-- **After**: 0.75 hours per PR × $75/hour = $56.25 per PR
-- **Savings**: $116.25 per PR
+The 2.3 hours and 45 minutes above are elapsed time from PR opened to review completed, not reviewer effort, so they can't be multiplied by an hourly rate. The closer measure of reviewer effort is reading time: 15-45 minutes before, 10-20 minutes after. Using the midpoints:
 
-**ROI**: $116.25 saved per PR, minus $0.15 AI cost = $116.10 net savings per PR.
+- **Before**: ~30 minutes per PR × $75/hour = $37.50 per PR
+- **After**: ~15 minutes per PR × $75/hour = $18.75 per PR
+- **Savings**: $18.75 per PR
 
-For 400 PRs/month: $46,440/month saved.
+**Net savings**: $18.75 saved per PR, minus $0.15 AI cost = $18.60 per PR.
+
+For 400 PRs/month: about $7,440/month saved, roughly 124× the AI cost (~$60/month). This counts reading time only; writing comments and re-reviews are not included.
 
 ## What We Learned
 
@@ -191,7 +193,7 @@ AI catches technical issues. Humans catch business logic, architecture, and UX i
 
 ### 2. AI Reduces Review Time
 
-AI review cuts review time by about 67%. Human reviewers spend less time reading code because AI already flagged issues.
+AI review cuts review turnaround by about 67%. Human reviewers spend less time reading code (10-20 minutes instead of 15-45) because AI already flagged issues.
 
 ### 3. AI Catches More Bugs
 
@@ -231,7 +233,7 @@ AI code review is not a replacement for human review. It's an augmentation.
 - Catch technical bugs (security, logic, performance)
 - Review consistently (never gets tired or bored)
 - Find minor issues (style, naming, documentation)
-- Speed up review process (about 67% faster)
+- Speed up review process (turnaround about 67% shorter)
 
 **What AI does poorly**:
 - Understand business context
@@ -243,4 +245,4 @@ AI code review is not a replacement for human review. It's an augmentation.
 
 ---
 
-*Code review data from actual usage, July-December 2026. Bug escape rate from production incident tracking. Developer satisfaction from survey (n=47). Cost data from actual API usage.*
+*Code review data from actual usage, July-December 2026. Bug escape rate from production incident tracking. Developer satisfaction from survey (n=47). Cost data from actual API usage; reviewer cost estimated from reading time at $75/hour.*

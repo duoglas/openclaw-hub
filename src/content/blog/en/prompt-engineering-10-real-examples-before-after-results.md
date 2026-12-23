@@ -1,7 +1,7 @@
 ---
 title: "Prompt Engineering: 10 Real Examples with Before/After Results"
 description: "Ten actual prompts from production, showing the original, the improved version, and the measurable results. No theory - just what worked."
-pubDate: 2026-12-28
+pubDate: 2026-12-14
 tags: ["prompt-engineering", "real-examples", "before-after", "production", "results", "2026"]
 author: "Kuoo Team"
 ---

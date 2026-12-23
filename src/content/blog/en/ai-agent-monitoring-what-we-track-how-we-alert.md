@@ -1,7 +1,7 @@
 ---
 title: "AI Agent Monitoring: What We Track, How We Alert, and What Broke"
 description: "Real monitoring setup for production AI agents. Metrics that matter, alert thresholds that work, and the incidents that taught us what to track."
-pubDate: 2026-12-27
+pubDate: 2026-12-14
 tags: ["monitoring", "ai-agent", "production", "real-data", "alerts", "metrics", "2026"]
 author: "Kuoo Team"
 ---

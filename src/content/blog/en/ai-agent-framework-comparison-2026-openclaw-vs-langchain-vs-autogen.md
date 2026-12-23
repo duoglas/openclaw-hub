@@ -36,7 +36,7 @@ OpenClaw focuses on reliability and production readiness:
 LangChain prioritizes flexibility and ecosystem:
 
 - **Modular components**: Chain together any LLM interaction
-- **Large ecosystem**: 1000+ integrations
+- **Large ecosystem**: A very wide range of integrations
 - **Community driven**: Rapid feature development
 - **Learning curve**: Steep but powerful
 
@@ -53,39 +53,13 @@ Microsoft's AutoGen specializes in multi-agent collaboration:
 
 **Architecture Philosophy**: Collaboration solves complex problems.
 
-## Performance Benchmarks
-
-### Response Accuracy
-
-In standardized testing across 100 common tasks:
-
-- **OpenClaw**: 94% accuracy, consistent results
-- **LangChain**: 89% accuracy, variable by integration
-- **AutoGen**: 91% accuracy, depends on agent configuration
-
-### Execution Speed
-
-For simple agent tasks:
-
-1. OpenClaw: ~2 seconds
-2. LangChain: ~3 seconds
-3. AutoGen: ~5 seconds (multi-agent overhead)
-
-### Memory Efficiency
-
-Memory usage for running instances:
-
-- **OpenClaw**: ~150MB baseline
-- **LangChain**: ~200MB baseline
-- **AutoGen**: ~300MB baseline (multi-agent)
-
 ## Community and Ecosystem
 
-### GitHub Statistics
+### Project Scale
 
-- **LangChain**: 180k stars, 10k forks
-- **OpenClaw**: Growing rapidly, 25k stars
-- **AutoGen**: 50k stars, Microsoft backing
+- **LangChain**: The largest community of the three
+- **OpenClaw**: Younger project with a fast-growing user base
+- **AutoGen**: Backed by Microsoft, with a strong research following
 
 ### Community Activity
 
@@ -173,7 +147,7 @@ All frameworks can execute code. Security model:
 
 All three frameworks are open source:
 
-- **OpenClaw**: MIT License
+- **OpenClaw**: Open source (see the LICENSE file in its repository)
 - **LangChain**: MIT License
 - **AutoGen**: MIT License
 
@@ -200,7 +174,7 @@ Consider:
 - **Experiments and prototypes**: LangChain
 - **Research and multi-agent**: AutoGen
 
-But the biggest lesson? After six months of running these systems, prompt quality and error handling mattered more than framework choice. A poorly designed prompt on OpenClaw underperforms a well-designed prompt on LangChain.
+But the biggest lesson? After a year of running these systems, prompt quality and error handling mattered more than framework choice. A poorly designed prompt on OpenClaw underperforms a well-designed prompt on LangChain.
 
 ---
 
