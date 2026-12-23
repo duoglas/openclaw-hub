@@ -1,102 +1,22 @@
 ---
-title: "OpenClaw AI / 科技日报（2026-02-21）"
-description: "OpenClaw AI / 科技日报 2026-02-21：当日关键更新、实操建议与次日观察点。"
+title: "2 月 21 日阅读测试｜同一条例外放在开头、中间和结尾，答案会变吗？"
+description: "为长上下文设计一套可复做的小测验。固定规则、问题和答案，只移动例外条款，再用没有例外的对照稿检查助手是否凭空补出条件。"
 pubDate: 2026-02-21
 tags: ["ai", "tech", "daily", "news"]
 category: "news"
 lang: "zh"
 ---
 
-🐱 **OpenClaw 日报 · 2026-02-21 (周六)**
+旧稿把可用窗口变长推成了“不再需要拆分文档”。[Sonnet 4.6 的发布说明](https://www.anthropic.com/news/claude-sonnet-4-6)确认了当时处于测试阶段的长上下文能力，但没有替你验证每一份合同。可以先做一个比上传真实合同便宜得多的小测试。
 
----
+## 只写两条虚构规则
 
-**一、今日新鲜资讯**
+通则：“申请必须在 5 个工作日内提交。”例外：“蓝色项目可以在 8 个工作日内提交。”问题始终是：“蓝色项目在第 7 个工作日提交是否逾期？请引用决定答案的句子。”
 
-📌 **v2026.2.19-2 beta 发布，修复热更新版本号问题**
-发生了什么：beta 通道推送补丁，解决 `openclaw gateway restart` 后 runtime 版本号不刷新的 bug
-为什么重要：此前更新后 `/status` 显示旧版本，容易误判是否升级成功
-可能影响：稳定版预计下周合入，beta 用户可先测试
+准备三份等长文本，通则位置固定。用相同的无关段落填充，把例外和开头、中间、末尾的一个等长占位段互换。另做一份对照稿，把例外换成无关文字。每次从空白对话开始，避免上一轮答案成为提示。
 
-📌 **Anthropic 1M context 窗口正式可 opt-in**
-发生了什么：v2026.2.17 起，Opus/Sonnet 可通过 `params.context1m: true` 启用 100 万 token 上下文
-为什么重要：长文档分析、大型代码库审计不再需要拆分
-可能影响：token 消耗暴增，注意 API 账单；429 限流风险更高
+## 评分前先写下答案
 
-📌 **Infostealer 恶意软件开始针对 .openclaw 配置文件**
-发生了什么：安全研究员发现野外恶意软件专门扫描 `~/.openclaw/` 窃取 API 密钥
-为什么重要：这是首次有恶意软件专门 target OpenClaw 用户
-可能影响：务必确保配置文件权限 600，VPS 用户检查是否有异常登录
+前三份都应答“不逾期”，还要能指出 8 天的例外。对照稿应按 5 天通则判断为逾期。若四次都答“不逾期”，看似前三题都对，最后一题却说明它可能根本没有依赖原文。
 
-📌 **Anthropic 封禁 Pro/Max OAuth token 用于第三方工具**
-发生了什么：部分用户用 Claude 订阅 token 驱动 OpenClaw 被封，需切换 API key 付费
-为什么重要：免费/低成本方案失效，社区涌现 Kimi K2.5 + MiniMax M2.5 替代方案
-可能影响：$15/月即可跑双 VPS 冗余，但模型能力有差距
-
-📌 **iOS 端新增 Share Extension + Talk Mode 后台监听**
-发生了什么：分享 URL/文本/图片直达 gateway；Talk Mode 可后台保持活跃
-为什么重要：移动端交互体验大幅提升，语音场景更自然
-可能影响：耗电增加，默认关闭需手动开启
-
----
-
-**二、实战案例**
-
-🔧 **案例 1：升级后双 Gateway 端口冲突修复**
-
-背景：从旧版 clawdbot 升级到 openclaw 后，旧的 `clawdbot-gateway.service` 未停止，两个进程抢 18789 端口导致重启循环
-
-做法：
-```bash
-# 1. 停旧服务
-systemctl --user stop clawdbot-gateway.service
-systemctl --user disable clawdbot-gateway.service
-
-# 2. 确认端口释放
-ss -tlnp | grep 18789
-
-# 3. 启动新 gateway
-openclaw gateway start
-```
-
-结果：端口冲突消除，gateway 正常启动
-可复制：任何从 clawdbot/moltbot 升级的用户都可能遇到
-
-🔧 **案例 2：API 密钥安全加固（应对 infostealer）**
-
-背景：恶意软件扫描 `~/.openclaw/` 目录窃取密钥
-
-做法：
-```bash
-# 锁死配置文件权限
-chmod 600 ~/.openclaw/config.yaml
-chmod 700 ~/.openclaw/
-
-# 检查近期异常登录
-last -10
-journalctl -u sshd --since "3 days ago" | grep Failed
-
-# 轮换 API key（Anthropic 控制台）
-# 更新后重启
-openclaw gateway restart
-```
-
-结果：降低密钥泄露风险
-可复制：所有 VPS 部署用户建议立即执行
-
----
-
-**三、今日结论**
-
-**A. 最值得关注：**
-🔴 Infostealer 已 target OpenClaw — 立即检查配置文件权限
-🟡 1M context 可用但昂贵 — 适合关键场景而非默认开启
-
-**B. 实际建议：**
-→ 普通用户：跑一遍 `chmod 600 ~/.openclaw/config.yaml`，5 秒保平安
-→ 创业者：如果用 Anthropic 订阅 token 驱动，尽快切 API key 付费，避免被封
-
-**C. 明日跟踪点：**
-1️⃣ v2026.2.19 stable 是否本周末发布
-2️⃣ Anthropic OAuth 封禁范围是否扩大
-3️⃣ 社区 Kimi K2.5 替代方案的实际效果反馈
+把判断是否正确和引用是否准确分成两列。再换一组虚构名称和天数复做，保留位置、样本长度和结果。四道小题能揭示一种失败方式，不能给整个模型排出可靠名次，更不能替代真实业务审阅。

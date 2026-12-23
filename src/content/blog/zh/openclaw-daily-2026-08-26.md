@@ -1,76 +1,40 @@
 ---
-title: "AI / 科技日报（2026-08-26）"
-description: "OpenAI 称 Jalapeño 在 GPT‑OSS 120B、DeepSeek R1、Kimi K2.5 等模型上，相比对照系统实现更高单位功耗吞吐、更低端到端延迟；大模型竞争从“模型能力”进一步下沉到芯片、软件、网络、数据中心的全栈效率。"
+title: "8 月 26 日采购复盘｜如何防止一块芯片、一次测试和两条价格消息被算成四笔节省？"
+description: "按时间梳理 Jalapeño 的发布与测试，再对照项目容量、模型降价和席位优惠。用一份模拟支出表区分已经兑现的节省与尚无依据的预测。"
 pubDate: 2026-08-26
 tags: ["ai", "tech", "daily", "news"]
 category: "news"
 lang: "zh"
 ---
 
-《AI、科技日报》  
-2026-08-26 早报
+成本预测表里最难填的一列往往是生效日期。供应商换了硬件、服务商改了费率和客户实际少付钱，未必发生在同一天。
 
 ## 今日要闻（5条）
 
-1. OpenAI 公布自研推理芯片 Jalapeño 首批测试结果  
-发生了什么：OpenAI 称 Jalapeño 在 GPT‑OSS 120B、DeepSeek R1、Kimi K2.5 等模型上，相比对照系统实现更高单位功耗吞吐、更低端到端延迟。  
-为什么重要：大模型竞争从“模型能力”进一步下沉到芯片、软件、网络、数据中心的全栈效率。  
-可能影响：未来 ChatGPT / Codex / API 的响应速度、成本和供给稳定性，可能更依赖 OpenAI 自有硬件路线。
+### 1. 处理器首发
 
-2. NVIDIA 推出面向 Agentic AI 的 Groq 3 LPX 推理加速方案  
-发生了什么：NVIDIA 宣布 Groq 3 LPX 进入量产，作为 Vera Rubin 平台扩展，主打低延迟、高 token 生成速度。官方称在 Gemma 4 31B、10万 token 长上下文场景下达到 3,400 output tokens/s。  
-为什么重要：AI Agent 的瓶颈正在从“能不能推理”转向“能不能多步、低延迟、低成本地执行”。  
-可能影响：云厂商和企业 AI 基础设施会更重视推理成本，而不只是训练算力。
+[OpenAI 与 Broadcom 6 月 24 日公告](https://openai.com/zh-Hans-CN/index/openai-broadcom-jalapeno-inference-chip/)介绍 Jalapeño 和双方合作。登记一次产品发布即可，不把预期效率直接折算为 API 折扣。
 
-3. OpenAI 披露并封禁一起俄源隐蔽影响力行动  
-发生了什么：OpenAI 称封禁了一批源自俄罗斯的 ChatGPT 账户，用于生成社交媒体内容，推广所谓 International Burke Institute，并在多个平台传播。  
-为什么重要：生成式 AI 被用于影响力行动已进入“跨平台、伪智库、伪学术包装”阶段。  
-可能影响：平台治理会更强调 AI 生成内容溯源、账号风控和跨平台协同。
+### 2. 同一产品的新证据
 
-4. 北京经开区发布 AI4Chip 行动计划政策解读  
-发生了什么：北京经开区官网发布《“AI4Chip”人工智能赋能集成电路产业跨越式发展行动计划（2026-2028）》的一图读懂政策解读。  
-为什么重要：中国地方产业政策开始把 AI 明确嵌入芯片设计、制造、封测、设备材料等环节。  
-可能影响：EDA、芯片设计自动化、制造良率优化、封测智能化等方向可能获得更多政策和产业资源。
+[8 月 25 日测试报告](https://openai.com/zh-Hans-CN/index/jalapeno-first-results/)补充 GPT-OSS 120B、DeepSeek R1 等模型的测试。它更新的是性能依据，不是第二款处理器。
 
-5. 小米“三芯齐发”，端侧 AI 与智能驾驶芯片成为重点  
-发生了什么：新华社报道，小米发布玄戒 O3、O100、D100 三款自研芯片，分别面向个人终端、端侧 AI 加速和智能驾驶。  
-为什么重要：AI 竞争正在向“端侧算力 + 自研芯片 + 车端场景”扩散。  
-可能影响：手机、汽车、家庭设备会更强调本地大模型能力；中国消费电子厂商的芯片自研路径继续升温。
+### 3. 基础设施投入
+
+[派克县项目公告](https://openai.com/zh-Hans-CN/index/openai-joins-ports-pike-project/)提出长期容量与分期建设预期。未来设施的规模不是当前客户可以抵扣的金额。
+
+### 4. 可用于试算的费率
+
+[7 月 30 日模型调价说明](https://openai.com/zh-Hans-CN/index/advancing-the-price-performance-frontier-with-gpt-5-6/)分别列出 Luna、Terra 的降幅。只有匹配型号、用量和生效时段的明细才能重算。
+
+### 5. 失效的抵扣
+
+[ChatGPT Business 原公告](https://openai.com/zh-Hans-CN/index/premium-seats-chatgpt-business/)在 8 月 25 日更新：高级席位已上线，首次添加席位的工作空间额度优惠已结束。不能拿旧标题给新订单预扣优惠。
 
 ## 实战案例
 
-1. OpenAI Admin plugin：企业 AI 管理开始“对话化”  
-OpenAI 发布 ChatGPT Work / Codex 的 Admin plugin。管理员可在对话里查看使用量、管理成员、调整权限和额度，并做授权变更。  
-实战价值：企业内部 AI 工具不再只是“问答助手”，而是开始接管 IT 管理、预算控制、权限诊断等后台流程。  
-普通团队可借鉴：先从“查询 + 审批 + 记录”类低风险流程试点，不要一上来就让 AI 自动改核心权限。
-
-2. 端侧 AI 芯片路线：小米 O100 / D100 的信号  
-新华社报道提到，O100 面向大模型加速，D100 面向智能驾驶和本地大模型部署。  
-实战价值：未来 AI 产品会更看重“本地可用、低延迟、隐私更强”，而不是所有请求都上云。  
-普通用户可关注：下一代手机、PC、汽车是否真的支持本地模型能力，而不只是宣传“AI”。
-
-## 今日结论
-
-- 最值得关注：企业级 AI 正在加速进入核心业务流程，AI 不再只是聊天工具，而是在进入税务、法务、制造、运维、推理服务等真实生产系统。
-- 给普通用户建议：短期优先选择权限透明、可断开授权、有来源标注的 AI 产品，把它用于信息整理、学习复盘、日常文档和低风险决策辅助。
-- 给团队建议：不要只比较模型榜单，先选一个高频流程做试点，并把权限、审计、成本和人工复核写进上线标准。
-
-## 明日跟踪点
-
-- 关注今日提到的模型、平台或硬件动态是否出现产品化细节。
-- 关注企业案例是否披露真实使用场景、权限控制和成本变化。
-- 关注政策、版权、数据安全或来源标注要求是否进一步收紧。
-
-## 证据矩阵
-
-- 来源条目 1：OpenAI 公布自研推理芯片 Jalapeño 首批测试结果 —— OpenAI 称 Jalapeño 在 GPT‑OSS 120B、DeepSeek R1、Kimi K2.5 等模型上，相比对照系统实现更高单位功耗吞吐、更低端到端延迟。
-- 来源条目 2：NVIDIA 推出面向 Agentic AI 的 Groq 3 LPX 推理加速方案 —— NVIDIA 宣布 Groq 3 LPX 进入量产，作为 Vera Rubin 平台扩展，主打低延迟、高 token 生成速度。官方称在 Gemma 4 31B、10万 token 长上下文场景下达到 3,400 output tokens/s。
-- 来源条目 3：OpenAI 披露并封禁一起俄源隐蔽影响力行动 —— OpenAI 称封禁了一批源自俄罗斯的 ChatGPT 账户，用于生成社交媒体内容，推广所谓 International Burke Institute，并在多个平台传播。
-- 来源条目 4：北京经开区发布 AI4Chip 行动计划政策解读 —— 北京经开区官网发布《“AI4Chip”人工智能赋能集成电路产业跨越式发展行动计划（2026-2028）》的一图读懂政策解读。
-- 来源条目 5：小米“三芯齐发”，端侧 AI 与智能驾驶芯片成为重点 —— 新华社报道，小米发布玄戒 O3、O100、D100 三款自研芯片，分别面向个人终端、端侧 AI 加速和智能驾驶。
+假设新费率生效后的账期，Terra 用量按旧价应付 200 美元，其他费用 60 美元。仅对 Terra 按 20% 降幅重算，得到 160 加 60，共 220 美元。没有额外的席位抵扣凭据，也没有合同约定硬件提速后再降价，所以只记 40 美元节省。
 
 ## 下一步行动（CTA）
 
-- 先读核心定位：[什么是 OpenClaw](/zh/blog/what-is-openclaw/)
-- 需要落地部署：[OpenClaw VPS 部署完整指南](/zh/blog/openclaw-vps-deployment-complete-guide/)
-- 保障稳定性：[OpenClaw 模型回退策略](/zh/blog/openclaw-model-fallback-strategy/)
+核对自建服务成本时，先用[OpenClaw 简介](/zh/blog/what-is-openclaw/)划清软件范围，再对照[VPS 部署指南](/zh/blog/openclaw-vps-deployment-complete-guide/)列主机费用。若启用[模型回退](/zh/blog/openclaw-model-fallback-strategy/)，把备用调用按实际型号另计。

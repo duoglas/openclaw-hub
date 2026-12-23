@@ -1,6 +1,6 @@
 ---
-title: "OpenClaw AI & Tech Daily (2026-02-14)"
-description: "How to build a content and ops feedback loop in OpenClaw, turning daily evidence, CTR reviews, and openclaw best model 2026 choices into action."
+title: "February 14 analytics exercise: both pages improved but aggregate CTR fell"
+description: "Calculate a fictional Search Console example from clicks and impressions. Separate improvements within groups from changes in traffic mix and avoid averaging percentages."
 pubDate: 2026-02-14
 noindex: true
 tags: ["openclaw", "daily", "automation"]
@@ -8,76 +8,17 @@ category: "guide"
 lang: "en"
 ---
 
-## What this article is about
+[Google’s Search Console performance guide](https://support.google.com/webmasters/answer/7576553?hl=en) defines click-through rate as clicks divided by impressions. The following two mutually exclusive groups are fictional, not traffic figures for this site.
 
-This guide focuses on **OpenClaw / AI 自动化 Daily: Build a Content + Ops Feedback Loop** and turns it into a practical workflow you can execute today. The goal is not theory-heavy discussion. The goal is execution quality: make one clear improvement, verify it with evidence, and keep a safe rollback path.
+| Group | Earlier clicks / impressions | Later clicks / impressions |
+|---|---:|---:|
+| A | 90 / 900 | 11 / 100 |
+| B | 2 / 100 | 27 / 900 |
 
-If you are new to this area, do not start with a complex architecture. Start with a minimum viable path that is observable and easy to debug. A simple workflow that runs reliably is always more valuable than an advanced workflow that fails silently.
+A improves from 10% to 11%. B improves from 2% to 3%. Yet the combined rate falls from 92/1000, or 9.2%, to 38/1000, or 3.8%. Total impressions are unchanged. More impressions now belong to the lower-rate group.
 
-## Define success before touching configuration
+## Hold the mix constant
 
-Before any change, write down three things:
+Using the earlier impression weights of 90% and 10%, the later standardized rate is `0.9 × 11% + 0.1 × 3% = 10.2%`. This is not the observed site rate. It isolates the effect of changing composition.
 
-- The exact problem you are solving
-- The success metric (uptime, latency, error rate, or manual intervention count)
-- A time box for validation
-
-A useful pattern is to split the outcome into three layers:
-
-1. **Working** — the flow completes end-to-end
-2. **Stable** — it runs for several days without regression
-3. **Maintainable** — someone else can operate it with documentation
-
-This prevents random “configuration drift” and keeps your implementation reviewable.
-
-## Practical implementation sequence
-
-### 1) Audit first, then modify
-Check current health before you edit anything. Confirm service status, dependency reachability, and recent error patterns. If you skip this step, you will likely debug the wrong layer.
-
-### 2) Change one variable at a time
-Do not batch unrelated changes. Single-variable edits make root-cause analysis fast and reduce rollback complexity.
-
-### 3) Record each change as an operation note
-For every edit, capture:
-- what changed,
-- why it changed,
-- what evidence confirms improvement.
-
-A short log is enough, but it must exist.
-
-### 4) Prepare rollback before release
-A “fix” without rollback is an outage waiting to happen. Define a five-minute rollback path before pushing changes into production-like usage.
-
-### 5) Automate repeated actions
-If you repeat an action more than three times, script it. Repetition without automation produces avoidable human error.
-
-## Common failure modes
-
-- **Looking only at final output, not process logs**  
-  Mitigation: validate both user-facing result and service logs.
-
-- **Configuration is correct, but account permission is wrong**  
-  Mitigation: verify identity and access scope early.
-
-- **Too many edits in one round**  
-  Mitigation: small batches, explicit checkpoints.
-
-- **Temporary workaround becomes permanent**  
-  Mitigation: mark temporary changes with expiry conditions and follow-up tasks.
-
-## Reusable checklist
-
-- [ ] Success metric is explicit and measurable
-- [ ] Pre-change snapshot is saved
-- [ ] Post-change validation is captured
-- [ ] Rollback path is tested or documented
-- [ ] Repeated actions are scripted
-
-## Final takeaway
-
-For **OpenClaw / AI 自动化 Daily: Build a Content + Ops Feedback Loop**, the biggest performance gain usually comes from sequence discipline, not from adding more tools. Follow this order:
-
-**Audit → minimal change → immediate validation → safe rollback → automation**
-
-This keeps quality high, reduces operational risk, and makes future optimization far easier for both you and your team.
+In an actual review, align dates, filters and aggregation rules. Do not assume every exported page row adds up to the complete property total. Mark unavailable days as unknown rather than replacing them with zero.
