@@ -1,6 +1,6 @@
 ---
-title: "OpenClaw AI & Tech Daily (2026-02-18)"
-description: "Runtime drift, repeated update failures, and channel reliability checks for OpenClaw, with openclaw best model 2026 guidance for operators."
+title: "OpenClaw maintenance, February 18: write a useful support report without a terminal dump"
+description: "Report a slow reply with a simple timing record. Keep reproduction steps and observed delays without exposing conversation or account details."
 pubDate: 2026-02-18
 noindex: true
 tags: ["openclaw", "daily", "automation"]
@@ -8,146 +8,31 @@ category: "guide"
 lang: "en"
 ---
 
-## Today's OpenClaw Focus
+A complete terminal dump can still omit the most useful fact about a slow reply: where did the time go? A support report should make that question easy to answer without sharing unrelated conversations or machine details.
 
-### 1) Keep channel reliability high
-- Verify channel status with OpenClaw status
+## Build a small reproducible record
 
-Overview
-┌─────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item            │ Value                                                                                             │
-├─────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Dashboard       │ http://127.0.0.1:18789/                                                                           │
-│ OS              │ linux 6.14.0-37-generic (x64) · node 25.5.0                                                       │
-│ Tailscale       │ off                                                                                               │
-│ Channel         │ dev (main)                                                                                        │
-│ Git             │ main · @ dec68597                                                                                 │
-│ Update          │ available · git main · ↔ origin/main · dirty · behind 68 · fetch failed · npm update 2026.2.15 ·  │
-│                 │ deps ok                                                                                           │
-│ Gateway         │ local · ws://127.0.0.1:18789 (local loopback) · reachable 29ms · auth token · duoglas-VMware-     │
-│                 │ Virtual-Platform (192.168.136.128) app unknown linux 6.14.0-37-generic                            │
-│ Gateway service │ systemd installed · enabled · running (pid 831339, state active)                                  │
-│ Node service    │ systemd not installed                                                                             │
-│ Agents          │ 1 · no bootstraps · sessions 14 · default main active just now                                    │
-│ Memory          │ 0 files · 0 chunks · dirty · sources memory · plugin memory-core · vector ready · fts ready ·     │
-│                 │ cache on (0)                                                                                      │
-│ Probes          │ enabled                                                                                           │
-│ Events          │ none                                                                                              │
-│ Heartbeat       │ 1h (main)                                                                                         │
-│ Last heartbeat  │ ok-token · 14m ago ago · unknown                                                                  │
-│ Sessions        │ 14 active · default claude-opus-4-6 (200k ctx) · ~/.openclaw/agents/main/sessions/sessions.json   │
-└─────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
+The following is a fictional test with elapsed seconds from a single clock. Relative times avoid confusion between systems with different local times. If you cannot correlate the events, leave the missing intervals unknown.
 
-Security audit
-Summary: 0 critical · 2 warn · 1 info
-  WARN Reverse proxy headers are not trusted
-    gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client c…
-    Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-  WARN Extension plugin tools may be reachable under permissive tool policy
-    Enabled extension plugins: qqbot, wecom. Permissive tool policy contexts: - default
-    Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-Full report: openclaw security audit
-Deep probe: openclaw security audit --deep
+```text
+Environment: isolated test conversation; versions recorded internally.
+Action: request an exact echo of one disposable sentence.
+Expected: the sentence appears in the same conversation.
+Observed: submit at 0s, receipt at 1s, processing starts at 9s,
+          output ready at 11s, visible reply at 12s.
+Unknown: whether other work occupied the queue during this run.
+```
 
-Channels
-┌──────────┬─────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────┐
-│ Channel  │ Enabled │ State  │ Detail                                                                                │
-├──────────┼─────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────┤
-│ Telegram │ ON      │ OK     │ token config (8594…p4NU · len 46) · accounts 1/1                                      │
-│ Slack    │ ON      │ OK     │ tokens ok (bot config, app config) (bot xoxb…AziC · len 59, app xapp…b857 · len 98)   │
-│          │         │        │ · accounts 1/1                                                                        │
-│ QQ Bot   │ ON      │ OK     │ configured                                                                            │
-│ WeCom    │ ON      │ OK     │ configured                                                                            │
-└──────────┴─────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────┘
+Eight seconds elapsed between receipt and the start of processing. Generating the answer took two seconds. The first place to investigate is the wait before processing. A single observation does not establish persistent overload or support a claim about tail latency.
 
-Sessions
-┌───────────────────────────────────────────────────────────┬────────┬──────────┬─────────────────┬───────────────────┐
-│ Key                                                       │ Kind   │ Age      │ Model           │ Tokens            │
-├───────────────────────────────────────────────────────────┼────────┼──────────┼─────────────────┼───────────────────┤
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:main                                           │ direct │ 14m ago  │ claude-opus-4-6 │ 21k/200k (10%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 23k/200k (12%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 23k/200k (12%)    │
-│ agent:main:cron:fca49f61-c345-4…                          │ direct │ 23h ago  │ claude-opus-4-6 │ 45k/200k (23%)    │
-│ agent:main:cron:fca49f61-c345-4…                          │ direct │ 23h ago  │ claude-opus-4-6 │ 45k/200k (23%)    │
-│ agent:main:cron:413049b3-4e80-4…                          │ direct │ 23h ago  │ claude-opus-4-6 │ 36k/200k (18%)    │
-│ agent:main:cron:413049b3-4e80-4…                          │ direct │ 23h ago  │ claude-opus-4-6 │ 36k/200k (18%)    │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ 24h ago  │ claude-opus-4-6 │ 18k/200k (9%)     │
-└───────────────────────────────────────────────────────────┴────────┴──────────┴─────────────────┴───────────────────┘
+## Decide which details a reader actually needs
 
-Health
-┌──────────┬───────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item     │ Status    │ Detail                                                                                       │
-├──────────┼───────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Gateway  │ reachable │ 4412ms                                                                                       │
-│ Telegram │ OK        │ ok (@djclawd_bot:default:3179ms)                                                             │
-│ Slack    │ OK        │ ok (default:default:1233ms)                                                                  │
-│ QQ Bot   │ OK        │ configured                                                                                   │
-│ WeCom    │ OK        │ ok (default:default:ok)                                                                      │
-└──────────┴───────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+- Remove session lists, account identifiers, private hostnames and full local paths. Share public product versions when relevant and approved.
+- Replace the original message with an invented input. If the symptom disappears, describe the length and structure of the original without publishing its contents.
+- Review attachments separately. The edges of screenshots and copied command lines can include unrelated details. Prefer a newly written excerpt when it conveys the same observation.
 
-FAQ: https://docs.openclaw.ai/faq
-Troubleshooting: https://docs.openclaw.ai/troubleshooting
+If sensitive information has already been published, follow the responsible organization’s reporting and response procedure. Editing one page does not establish that all copies have disappeared.
 
-Update available (git behind 68 · npm 2026.2.15). Run: openclaw update
+## Choose a comparison that could change the diagnosis
 
-Next steps:
-  Need to share?      openclaw status --all
-  Need to debug live? openclaw logs --follow
-  Need to test channels? openclaw status --deep.
-
-### 2) Use model fallbacks by provider
-- Avoid same-provider consecutive fallbacks during rate limits.
-
-### 3) Keep context healthy
-- Prefer short-turn prompts and periodic compaction.
-
-### 4) Security quick check
-- Run OpenClaw security audit
-Summary: 2 critical · 3 warn · 1 info
-Run deeper: openclaw security audit --deep
-
-CRITICAL
-plugins.code_safety Plugin "qqbot" contains dangerous code patterns
-  Found 1 critical issue(s) in 47 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (bin/qqbot-cli.js:109)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-plugins.code_safety Plugin "wecom-app" contains dangerous code patterns
-  Found 2 critical issue(s) in 2 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (dist/index.js:5668)
-  - [env-harvesting] Environment variable access combined with network send — possible credential harvesting (dist/index.js:4205)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-
-WARN
-gateway.trusted_proxies_missing Reverse proxy headers are not trusted
-  gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client checks cannot be spoofed.
-  Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-plugins.tools_reachable_permissive_policy Extension plugin tools may be reachable under permissive tool policy
-  Enabled extension plugins: qqbot, wecom.
-Permissive tool policy contexts:
-- default
-  Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-plugins.code_safety Plugin "wecom" contains suspicious code patterns
-  Found 2 warning(s) in 47 scanned file(s):
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/monitor.ts:377)
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/outbound.ts:141)
-  Fix: Review the flagged code to ensure it is intentional and safe.
-
-INFO
-summary.attack_surface Attack surface summary
-  groups: open=0, allowlist=3
-tools.elevated: enabled
-hooks.webhooks: disabled
-hooks.internal: disabled
-browser control: enabled weekly.
-
----
-
-More guides at OpenClaw Hub.
-
-## Recommended Reading
-
-- [What is OpenClaw?](/en/blog/what-is-openclaw/)
-- [OpenClaw vs ChatGPT vs Claude (2026)](/en/blog/openclaw-vs-chatgpt-vs-claude/)
-- [OpenClaw Model Fallback Strategy](/en/blog/openclaw-model-fallback-strategy/)
+Repeat the same harmless test during an idle period. If the wait shrinks but generation time stays similar, investigate competing work. If only generation slows, examine that stage separately. For a worked example of why the same volume can cause different delays, see [simulating bursts in a task queue](/en/blog/scaling-ai-agents-from-10-to-10000-daily-requests/).

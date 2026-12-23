@@ -1,6 +1,6 @@
 ---
-title: "AI & Tech Daily Brief (2026-07-02)"
-description: "Daily AI and tech brief tracking Anthropic, Claude, Sonnet, API, Agent, Fable, infrastructure moves, product shifts, policy signals, and practical deployment implications."
+title: "July 2 AI brief: the Sonnet 5 price increase that was cancelled"
+description: "An August 10 edit superseded the planned September rate change. Reconcile the two price pairs in the original Sonnet 5 article with a worked $44 versus $66 budget."
 pubDate: 2026-07-02
 noindex: true
 tags: ["ai", "tech", "daily", "news"]
@@ -8,73 +8,27 @@ category: "news"
 lang: "en"
 ---
 
-AI & Tech Daily Brief  
-2026-07-02 Morning Brief
+**Update dated August 10:** Anthropic amended its [Sonnet 5 launch article](https://www.anthropic.com/news/claude-sonnet-5) to cancel the rate change previously scheduled for September 1. This brief retains its original issue date. The correction was not known on July 2.
 
-## Top 5 Stories
+## The chart and the text have different jobs
 
-### 1. Anthropic / Claude / Sonnet / agent platform
+At launch on June 30, introductory rates were $2 per million input tokens and $10 per million output tokens. A later move to $3 and $15 had been planned. The August edit says the introductory rates would remain and the planned change no longer applied.
 
-What happened: The source tracks agent platform, model capability update, enterprise AI rollout, coding agent workflow around Anthropic, Claude, Sonnet, API, giving the daily brief a named actor and deployment context. The source includes concrete timing or scale signals (API).
-Why it matters: Anthropic, Claude, Sonnet, API now matters for agent platform, model capability update, enterprise AI rollout, coding agent workflow because buyers must check access control, infrastructure availability, operational risk, and whether the workflow can be measured in production. The source includes concrete timing or scale signals (API).
-Potential impact: Teams tracking Anthropic, Claude, Sonnet, API should convert this into concrete tests for rollout timing, vendor dependency, governance ownership, budget pressure, and success metrics. The source includes concrete timing or scale signals (API).
+The post's cost-performance curves still use $3 and $15. The caption explicitly calls out that assumption. A rate used to draw a comparison curve is not necessarily the one to apply to an invoice forecast. Save the caption alongside any chart you copy into a purchasing review.
 
-### 2. US / Anthropic / Claude / model capability update
+## Rebuild one month, holding usage constant
 
-What happened: The source tracks model capability update, enterprise AI rollout, AI governance requirement, AI security control around US, Anthropic, Claude, Fable, giving the daily brief a named actor and deployment context.
-Why it matters: US, Anthropic, Claude, Fable now matters for model capability update, enterprise AI rollout, AI governance requirement, AI security control because buyers must check access control, infrastructure availability, operational risk, and whether the workflow can be measured in production.
-Potential impact: Teams tracking US, Anthropic, Claude, Fable should convert this into concrete tests for rollout timing, vendor dependency, governance ownership, budget pressure, and success metrics.
+Suppose a workload uses 12 million input tokens and 2 million output tokens. Exclude caching, batch discounts, tools and taxes. This is a hypothetical month of ordinary token charges, not a vendor bill.
 
-### 3. US / NVIDIA / Blackwell / compute infrastructure
+| Basis | Input | Output | Total |
+|---|---:|---:|---:|
+| Rates retained in the August update | 12 × $2 = $24 | 2 × $10 = $20 | $44 |
+| Cancelled schedule | 12 × $3 = $36 | 2 × $15 = $30 | $66 |
 
-What happened: The source tracks compute infrastructure, AI chip supply, model capability update, industrial AI deployment around US, NVIDIA, Blackwell, TSMC, giving the daily brief a named actor and deployment context. The source includes concrete timing or scale signals (500 billion USD).
-Why it matters: US, NVIDIA, Blackwell, TSMC now matters for compute infrastructure, AI chip supply, model capability update, industrial AI deployment because buyers must check access control, infrastructure availability, operational risk, and whether the workflow can be measured in production. The source includes concrete timing or scale signals (500 billion USD).
-Potential impact: Teams tracking US, NVIDIA, Blackwell, TSMC should convert this into concrete tests for rollout timing, vendor dependency, governance ownership, budget pressure, and success metrics. The source includes concrete timing or scale signals (500 billion USD).
+The difference is $22. Relative to the old $66 budget, the revision is a reduction of one third. Relative to the corrected $44 forecast, the old estimate was 50% too high. Calling this a 50% saving would change the denominator and imply a payment that never happened.
 
-### 4. Xinhua / China / robotics deployment / embodied AI
+## Keep usage separate from price
 
-What happened: The source tracks robotics deployment, embodied AI, enterprise AI rollout, AI capital expenditure around Xinhua, China, giving the daily brief a named actor and deployment context.
-Why it matters: Xinhua, China now matters for robotics deployment, embodied AI, enterprise AI rollout, AI capital expenditure because buyers must check access control, infrastructure availability, operational risk, and whether the workflow can be measured in production.
-Potential impact: Teams tracking Xinhua, China should convert this into concrete tests for rollout timing, vendor dependency, governance ownership, budget pressure, and success metrics.
+Double only the output volume to 4 million tokens. At the retained rates the same model now costs $24 plus $40, or $64. That is close to the obsolete forecast despite the lower unit rates. A team that tracks only the monthly total could miss both changes.
 
-### 5. Xinhua / MIIT / China / compute infrastructure
-
-What happened: The source tracks compute infrastructure, agent platform, model capability update, workplace AI around Xinhua, MIIT, China, giving the daily brief a named actor and deployment context.
-Why it matters: Xinhua, MIIT, China now matters for compute infrastructure, agent platform, model capability update, workplace AI because buyers must check access control, infrastructure availability, operational risk, and whether the workflow can be measured in production.
-Potential impact: Teams tracking Xinhua, MIIT, China should convert this into concrete tests for rollout timing, vendor dependency, governance ownership, budget pressure, and success metrics.
-
-## Practical Cases
-
-1. Turn the brief into a deployment checklist
-What to learn: Daily news is most useful when it becomes a short list of workflow, infrastructure, governance, and product assumptions to test.
-Team suggestion: Pick one repeated workflow, define the data boundary, add review logs, and measure whether an AI assistant reduces cycle time without increasing operational risk.
-
-2. Convert signals into personal productivity experiments
-What to learn: Users do not need to adopt every new AI feature. The best first use case is a repeated task where summaries, comparisons, reminders, or draft generation save attention.
-User suggestion: Test AI on one daily routine such as reading notes, travel planning, spreadsheet cleanup, meeting preparation, or learning review before expanding to higher-risk tasks.
-
-## Today’s Bottom Line
-
-- AI adoption is moving from isolated demos toward workflow integration, infrastructure decisions, and measurable operating outcomes.
-- The practical differentiators are no longer only model quality; governance, cost, latency, source quality, and deployment guardrails now decide whether teams keep using the system.
-- Small teams should convert today’s signals into one repeatable experiment instead of chasing every announcement.
-
-## What to Watch Tomorrow
-
-- Watch whether today’s platform or model announcements publish concrete integration details, pricing, latency, or security controls.
-- Watch whether enterprise examples move beyond alliance messaging into named workflows with measurable productivity or quality outcomes.
-- Watch whether policy, copyright, provenance, or data-control requirements become product requirements rather than background risk.
-
-## Evidence Matrix
-
-- Evidence item 1: Anthropic / Claude / Sonnet / agent platform — The source tracks agent platform, model capability update, enterprise AI rollout, coding agent workflow around Anthropic, Claude, Sonnet, API, giving the daily brief a named actor and deployment context. The source includes concrete timing or scale signals (API).
-- Evidence item 2: US / Anthropic / Claude / model capability update — The source tracks model capability update, enterprise AI rollout, AI governance requirement, AI security control around US, Anthropic, Claude, Fable, giving the daily brief a named actor and deployment context.
-- Evidence item 3: US / NVIDIA / Blackwell / compute infrastructure — The source tracks compute infrastructure, AI chip supply, model capability update, industrial AI deployment around US, NVIDIA, Blackwell, TSMC, giving the daily brief a named actor and deployment context. The source includes concrete timing or scale signals (500 billion USD).
-- Evidence item 4: Xinhua / China / robotics deployment / embodied AI — The source tracks robotics deployment, embodied AI, enterprise AI rollout, AI capital expenditure around Xinhua, China, giving the daily brief a named actor and deployment context.
-- Evidence item 5: Xinhua / MIIT / China / compute infrastructure — The source tracks compute infrastructure, agent platform, model capability update, workplace AI around Xinhua, MIIT, China, giving the daily brief a named actor and deployment context.
-
-## Next-Step CTA
-
-- Start here: [What Is OpenClaw?](/en/blog/what-is-openclaw/)
-- Deploy with guardrails: [OpenClaw VPS Deployment Complete Guide](/en/blog/openclaw-vps-deployment-complete-guide/)
-- Keep reliability under load: [OpenClaw Model Fallback Strategy](/en/blog/openclaw-model-fallback-strategy/)
+Keep separate fields for usage, unit rates, billing channel, effective dates and source revision. Try your own volumes in the [monthly cost calculator](/en/tools/#cost). This correction documents the announcement history; check the applicable terms before making a new purchase.

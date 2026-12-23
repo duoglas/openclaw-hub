@@ -24,13 +24,32 @@ export async function getStaticPaths() {
     const slug = tagRouteSlug(t);
     if (!tags.has(slug)) tags.set(slug, t);
   }));
-  return Array.from(tags.entries()).map(([tag, sourceTag]) => ({ params: { tag }, props: { sourceTag } }));
+  // Retain bookmarks for retired labels without applying them to new articles.
+  const archive: Record<string, [string, string[]]> = {
+    '真实数据': ['工程计算与排查练习', [
+      'code-review-automation-6-months-of-ai-assisted-reviews',
+      'onboarding-50-developers-to-ai-tools-what-worked',
+      'migration-case-study-copilot-to-cursor-12-developers',
+      'scaling-ai-agents-from-10-to-10000-daily-requests',
+      'ai-coding-tools-real-cost-analysis-6-months-invoices',
+      'openclaw-systemd-service-crash-recovery-monitoring',
+    ]],
+    '真实案例': ['事故演练与提示词练习', [
+      'production-incident-post-mortem-ai-agent-data-exposure',
+      'prompt-engineering-10-real-examples-before-after-results',
+    ]],
+  };
+  for (const [slug, [label]] of Object.entries(archive)) {
+    if (!tags.has(slug)) tags.set(slug, label);
+    else delete archive[slug];
+  }
+  return Array.from(tags, ([tag, sourceTag]) => ({ params: { tag }, props: { sourceTag, legacy: Object.hasOwn(archive, tag) ? archive[tag][1] : null } }));
 }
 
 const { tag } = Astro.params;
-const { sourceTag = tag } = Astro.props;
+const { sourceTag = tag, legacy } = Astro.props;
 const posts = (await getCollection('blog'))
-  .filter((p) => p.data.lang === 'zh' && p.data.tags?.some((entry) => tagRouteSlug(entry) === tag))
+  .filter((p) => p.data.lang === 'zh' && (legacy ? legacy.includes(p.id.replace(/^zh\//, '').replace(/\.md$/, '')) : p.data.tags?.some((entry) => tagRouteSlug(entry) === tag)))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const tagLabels: Record<string, string> = {
@@ -130,8 +149,9 @@ const faqSchema = {
 <BaseLayout title={`标签: ${displayTag}`} description={`标签 ${displayTag} 下的文章`} lang="zh">
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  {!legacy && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
   <h1>标签: {displayTag}</h1>
+  {legacy && <p>原标签已停用。这里保留旧书签对应的文章，修订后的示例和排查步骤不代表已核验的生产实绩。</p>}
   {posts.length === 0 ? <p>暂无文章。</p> : posts.map(post => {
     const slug = post.id.replace(/^zh\//, '').replace(/\.md$/, '');
     return (
@@ -144,7 +164,7 @@ const faqSchema = {
     );
   })}
 
-  <section class="card" style="margin-top:1rem;">
+  {!legacy && <section class="card" style="margin-top:1rem;">
     <h2 style="margin-top:0;">常见问题</h2>
     <h3>这个标签页包含什么？</h3>
     <p>聚合所有与 <strong>{displayTag}</strong> 相关的 OpenClaw 中文实战文章。</p>
@@ -152,5 +172,5 @@ const faqSchema = {
     <p>先看最新故障排查文，再看进阶教程，效率最高。</p>
     <h3>多久更新一次？</h3>
     <p>有新中文文章打上这个标签后会自动更新。</p>
-  </section>
+  </section>}
 </BaseLayout>

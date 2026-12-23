@@ -24,13 +24,29 @@ export async function getStaticPaths() {
     const slug = tagRouteSlug(t);
     if (!tags.has(slug)) tags.set(slug, t);
   }));
-  return Array.from(tags.entries()).map(([tag, displayTag]) => ({ params: { tag }, props: { displayTag } }));
+  // Keep old bookmarks without claiming that worked examples are field data.
+  const archive: Record<string, [string, string[]]> = {
+    'real-data': ['Worked examples: teams, bills and queues', [
+      'code-review-automation-6-months-of-ai-assisted-reviews',
+      'onboarding-50-developers-to-ai-tools-what-worked',
+      'migration-case-study-copilot-to-cursor-12-developers',
+      'scaling-ai-agents-from-10-to-10000-daily-requests',
+      'ai-coding-tools-real-cost-analysis-6-months-invoices',
+    ]],
+    'real-story': ['Incident timeline exercise', ['production-incident-post-mortem-ai-agent-data-exposure']],
+    'real-examples': ['Prompt exercises', ['prompt-engineering-10-real-examples-before-after-results']],
+  };
+  for (const [slug, [label]] of Object.entries(archive)) {
+    if (!tags.has(slug)) tags.set(slug, label);
+    else delete archive[slug];
+  }
+  return Array.from(tags, ([tag, displayTag]) => ({ params: { tag }, props: { displayTag, legacy: Object.hasOwn(archive, tag) ? archive[tag][1] : null } }));
 }
 
 const { tag } = Astro.params;
-const { displayTag = tag } = Astro.props;
+const { displayTag = tag, legacy } = Astro.props;
 const posts = (await getCollection('blog'))
-  .filter((p) => p.data.lang === 'en' && p.data.tags?.some((entry) => tagRouteSlug(entry) === tag))
+  .filter((p) => p.data.lang === 'en' && (legacy ? legacy.includes(p.id.replace(/^en\//, '').replace(/\.md$/, '')) : p.data.tags?.some((entry) => tagRouteSlug(entry) === tag)))
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
 const siteUrl = Astro.url.origin;
@@ -116,8 +132,9 @@ const faqSchema = {
 <BaseLayout title={`Tag: ${displayTag}`} description={`Posts tagged ${displayTag}`} lang="en">
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
   <script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
-  <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />
+  {!legacy && <script type="application/ld+json" set:html={JSON.stringify(faqSchema)} />}
   <h1>Tag: {displayTag}</h1>
+  {legacy && <p>This bookmark points to a retired label. The revised articles use illustrative inputs, not verified production records.</p>}
   {posts.length === 0 ? <p>No posts yet.</p> : posts.map(post => {
     const slug = post.id.replace(/^en\//, '').replace(/\.md$/, '');
     return (
@@ -130,7 +147,7 @@ const faqSchema = {
     );
   })}
 
-  <section class="card" style="margin-top:1rem;">
+  {!legacy && <section class="card" style="margin-top:1rem;">
     <h2 style="margin-top:0;">FAQ</h2>
     <h3>What is covered under this tag?</h3>
     <p>OpenClaw guides and troubleshooting posts related to <strong>{displayTag}</strong>.</p>
@@ -138,5 +155,5 @@ const faqSchema = {
     <p>Start with the newest issue-focused post, then continue with deeper setup tutorials.</p>
     <h3>How often is this page updated?</h3>
     <p>Automatically whenever a new English post is published with this tag.</p>
-  </section>
+  </section>}
 </BaseLayout>

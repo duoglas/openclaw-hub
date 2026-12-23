@@ -14,8 +14,20 @@ const zh = lang === 'zh';
 const posts = (await getCollection('blog')).filter(p => p.data.lang === lang);
 const newest = [...posts].sort((a,b) => b.data.pubDate.valueOf()-a.data.pubDate.valueOf());
 const daily = newest.find(p => isDailySlug(p.id));
-const guides = posts.filter(p => !isDailySlug(p.id) && !articleSlug(p.id).startsWith('openclaw-weekly-'))
-  .sort((a,b) => (b.data.updatedDate ?? b.data.pubDate).valueOf()-(a.data.updatedDate ?? a.data.pubDate).valueOf()).slice(0,9);
+// Pair a checked guide with its next action. Publication dates are not a quality ranking.
+const picks = [
+  ['cutting-ai-costs-67-percent-optimization-journey', '核算缓存成本', 'Budget a cache', 'cost'],
+  ['ai-guide-qwen-local-model-selection', '判断机器能否装下模型', 'Check memory requirements', 'memory'],
+  ['ab-testing-ai-prompts-6-months-of-real-experiment-data', '对比两版提示词', 'Compare prompt revisions', 'paired'],
+  ['local-llm-benchmark-qwen-vs-llama-vs-mistral-real-tasks', '把超时计入跑分', 'Account for timeouts', ''],
+  ['ai-agent-monitoring-what-we-track-how-we-alert', '核对任务回执', 'Reconcile task receipts', ''],
+  ['ai-guide-deepseek-harness-architecture-safety', '检查工具权限', 'Review tool permissions', ''],
+];
+const guides = picks.map(([slug, labelZh, labelEn, tool]) => {
+  const post = posts.find(p => articleSlug(p.id) === slug);
+  if (!post) throw new Error(`Missing homepage guide: ${lang}/${slug}`);
+  return { post, label: zh ? labelZh : labelEn, tool };
+});
 ---
 <BaseLayout lang={lang} title={zh ? 'AI 工具与模型实践' : 'AI Tools & Model Guides'} description={zh ? '面向开发者和小型团队的 AI 工具与模型指南：了解 Agent Harness，选择本地模型，检查上下文、权限和自动化流程。保留来源、核对日期和适用限制。' : 'Practical AI tools, agent harnesses and local-model guides. Compare workflows, check permissions and verify automation with sources, dates and explicit limits.'}>
   <HomeHero lang={lang} />
@@ -27,12 +39,13 @@ const guides = posts.filter(p => !isDailySlug(p.id) && !articleSlug(p.id).starts
   </nav>
   <FeaturedGuides lang={lang} />
   <section aria-labelledby="latest-guides">
-    <div class="section-heading"><h2 id="latest-guides">{zh ? '最新指南与分析' : 'Guides & analysis'}</h2><a href={`/${lang}/blog/`}>{zh ? '全部文章' : 'All articles'} →</a></div>
-    <p class="section-note">{zh ? '按发布或修订日期排列。旧文章保留原地址，版本条件以文内说明为准。' : 'Ordered by publication or revision date. Older guides keep their URLs; check the version and scope stated in each article.'}</p>
-    <div class="article-grid">{guides.map(post => <article class="entry">
-      <p class="date">{post.data.updatedDate ? (zh ? '修订于 ' : 'Updated ') : ''}<time datetime={(post.data.updatedDate ?? post.data.pubDate).toISOString().slice(0,10)}>{(post.data.updatedDate ?? post.data.pubDate).toISOString().slice(0,10)}</time></p>
+    <div class="section-heading"><h2 id="latest-guides">{zh ? '按任务选指南' : 'Guides by task'}</h2><a href={`/${lang}/blog/`}>{zh ? '全部文章' : 'All articles'} →</a></div>
+    <p class="section-note">{zh ? '先看示例，再把自己的参数代入计算器。模型选型与权限指南依据文档，不是硬件实测或安全审计。' : 'Try the examples, then run the numbers for your setup. Model selection and permission guides review documentation, not hardware tests or security audits.'}</p>
+    <div class="article-grid">{guides.map(({post, label, tool}) => <article class="entry">
+      <p class="task-label">{label}</p>
       <h3><a href={`/${lang}/blog/${articleSlug(post.id)}/`}>{post.data.title}</a></h3>
-      <p>{post.data.description}</p>
+      <p class="summary">{post.data.description}</p>
+      {tool && <a class="try" href={`/${lang}/tools/#${tool}`}>{zh ? `打开计算器：${label}` : `Calculator: ${label}`} →</a>}
     </article>)}</div>
   </section>
   <section class="news-area" aria-label={zh ? '最新简报与订阅' : 'Latest briefing and subscriptions'}>
@@ -51,11 +64,12 @@ const guides = posts.filter(p => !isDailySlug(p.id) && !articleSlug(p.id).starts
   .calculators a { color:#155b79; text-decoration:underline; text-underline-offset:3px; }
   .article-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
   .entry { padding:21px; background:#fff; border:1px solid #dce4ec; border-radius:12px; }
-  .date { color:#657488; font-size:.78rem; }
+  .task-label { color:#126860; font-size:.85rem; font-weight:600; }
+  .try { color:#155b79; font-size:.93rem; text-decoration:underline; text-underline-offset:3px; }
   .entry h3 { margin:.45rem 0 .65rem; font-size:1.12rem; line-height:1.5; }
   .entry h3 a { color:#223b54; }
   .entry h3 a:hover { color:#4338ca; }
-  .entry>p:last-child { color:#526574; font-size:.88rem; line-height:1.8; }
+  .summary { color:#526574; font-size:.88rem; line-height:1.8; }
   .news-area { margin-top:2.5rem; padding-top:1rem; border-top:1px solid #dce4ec; }
   .legacy { margin-top:2rem; font-size:.9rem; color:#526574; }
   summary { cursor:pointer; }
