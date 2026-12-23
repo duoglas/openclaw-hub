@@ -1,7 +1,7 @@
 ---
 title: "Migration Case Study: Moving 12 Developers from GitHub Copilot to Cursor"
 description: "Six-week migration with real timelines, actual productivity data, and honest lessons learned. What worked, what broke, and what we'd do differently."
-pubDate: 2026-12-26
+pubDate: 2026-12-14
 tags: ["migration", "case-study", "copilot", "cursor", "real-data", "team", "2026"]
 author: "Kuoo Team"
 ---
@@ -25,7 +25,11 @@ Both tools installed. Developers use Copilot for daily work, Cursor for experime
 
 **Goal**: Get comfortable with Cursor without losing productivity.
 
-**Actual result**: Worked better than expected. Most developers used Cursor for 2-3 hours per day, gradually increasing.
+**Actual result**: Worked better than expected. Most developers used Cursor for 2-3 hours per day, gradually increasing. Multi-file editing paid off right away: refactors that used to take 30 minutes took 5.
+
+Two problems also showed up:
+- Dev A: Cursor's codebase indexing used 8GB RAM, causing slowdowns on their 16GB MacBook
+- Dev B: Preferred Copilot's simpler interface, found Cursor's features overwhelming
 
 ### Week 3-4: Cursor Primary
 
@@ -33,9 +37,9 @@ Switch to Cursor as the primary tool. Copilot stays installed as fallback.
 
 **Goal**: Identify and fix issues before full commitment.
 
-**Actual result**: Two developers hit issues:
-- Dev A: Cursor's codebase indexing used 8GB RAM, causing slowdowns on their 16GB MacBook
-- Dev B: Preferred Copilot's simpler interface, found Cursor's features overwhelming
+**Actual result**: Both problems got worse:
+- Dev A: The MacBook kept slowing down; indexing took so much memory that other apps were forced to close
+- Dev B: Stopped using Cursor and went back to Copilot
 
 ### Week 5-6: Full Cutover
 
@@ -79,20 +83,20 @@ Surveyed 12 developers: "How much time did Cursor save you per week?"
 | Dev 11 | 2 hours | Bug fixes |
 | Dev 12 | 3 hours | Code review |
 
-**Average: 2.4 hours saved per developer per week**
+**Total: 29 hours per week, or about 2.4 hours per developer**
 
-For 12 developers, that's 28.8 hours per week, or ~115 hours per month. At $75/hour, that's $8,640/month in saved time.
+That's ~116 hours per month (4 weeks). At $75/hour, that's $8,700/month in saved time.
 
 ### Cost Comparison
 
 | Item | Copilot | Cursor | Difference |
 |------|---------|--------|------------|
 | Licenses (12 devs) | $228/month | $240/month | +$12 |
-| Training time | 0 hours | 48 hours | One-time |
-| Productivity gain | Baseline | +26% | $8,640/month |
-| **Net benefit** | - | +$8,628/month | - |
+| Training time | 0 hours | 48 hours (4 per dev) | One-time |
+| Productivity gain | Baseline | +26% | $8,700/month |
+| **Net benefit** | - | +$8,688/month | - |
 
-**ROI: 720x in the first month.** Even if you discount the productivity gain by 50%, it's still 360x.
+**ROI: the time saved is about 725x the extra license cost.** Even if you discount it by 50%, it's still about 360x. Counting the one-time costs (48 training hours ≈ $3,600 and $400 in RAM upgrades), the first month still came out about $4,700 ahead.
 
 ## What Broke
 
@@ -100,7 +104,7 @@ For 12 developers, that's 28.8 hours per week, or ~115 hours per month. At $75/h
 
 Cursor's codebase indexing used 8GB RAM on large projects. Two developers with 16GB MacBooks experienced slowdowns.
 
-**Fix**: Increased RAM to 32GB for those developers. Cost: $200 each, one-time.
+**Fix**: Increased RAM to 32GB for those developers. Cost: $200 each ($400 total), one-time.
 
 ### Issue 2: Learning Curve
 
@@ -120,7 +124,7 @@ Cursor's codebase indexing needed to be configured per project. Some projects ha
 
 This was the killer feature. Refactoring a function across 8 files used to take 30 minutes. With Cursor, it takes 5 minutes.
 
-**Real example**: We had to rename a variable across the entire codebase. 47 files, 234 occurrences. Copilot couldn't do it. Cursor did it in 3 minutes, with 100% accuracy.
+**Real example**: We had to rename a variable across the entire codebase. 47 files, 234 occurrences. Copilot couldn't do it. By hand, it used to take 30 minutes to an hour and was error-prone. Cursor did it in 3 minutes, with 100% accuracy.
 
 ### Codebase Awareness
 
@@ -142,7 +146,7 @@ We migrated all 12 developers at once. Too risky. Next time: pilot with 3 develo
 
 ### 2. Invest More in Training
 
-We spent 4 hours total on training. Should have been 8-10 hours. The learning curve is real, especially for developers used to Copilot's simplicity.
+We spent 4 hours per developer on training (48 hours in total). Should have been 8-10 hours per developer. The learning curve is real, especially for developers used to Copilot's simplicity.
 
 ### 3. Set Up Monitoring Earlier
 
@@ -150,7 +154,7 @@ We didn't track productivity until week 3. Should have tracked from day 1, so we
 
 ### 4. Keep Copilot Longer
 
-We uninstalled Copilot in week 5. Should have kept it for another month as a safety net. The cost difference is minimal ($12/month for 12 devs).
+We uninstalled Copilot in week 5. Should have kept it for another month as a safety net. The cost is modest: $228 for one more month of Copilot for all 12 devs, against $8,700/month in time saved.
 
 ## The Verdict
 

@@ -1,7 +1,7 @@
 ---
 title: "Cutting AI Costs 67%: The Optimization Journey"
 description: "How we reduced AI agent costs from $4,200 to $1,400 per month. Every optimization, with real before/after numbers."
-pubDate: 2026-12-31
+pubDate: 2026-12-14
 tags: ["cost-optimization", "ai-agent", "real-data", "case-study", "production", "2026"]
 author: "Kuoo Team"
 ---
@@ -46,7 +46,7 @@ redis.setex(cache_key(prompt), 3600, response)
 **Results**:
 | Metric | Before | After | Change |
 |--------|--------|-------|--------|
-| Cache hit rate | 0% | 34% | +34% |
+| Cache hit rate | 0% | 34% | +34 pts |
 | API calls | 10,000 | 6,600 | -34% |
 | API cost | $3,800 | $2,508 | -34% |
 | Response time | 2.1s | 0.3s (cached) | -86% |
@@ -68,6 +68,8 @@ elif task_type in ["code_review", "analysis", "generation"]:
     model = "gpt-4"  # $0.03/1K tokens
 ```
 
+GPT-3.5 is 15× cheaper per token than GPT-4.
+
 **Results**:
 | Metric | Before | After | Change |
 |--------|--------|-------|--------|
@@ -83,7 +85,7 @@ elif task_type in ["code_review", "analysis", "generation"]:
 
 ## Optimization 3: Request Batching (Week 5-6)
 
-**What we did**: Batch similar requests together. Send 10 requests in one API call instead of 10 separate calls.
+**What we did**: Batch similar requests together. Send up to 10 requests in one API call instead of separate calls.
 
 **Implementation**:
 ```python
@@ -112,7 +114,7 @@ responses = call_llm_batch(batch_prompt)
 
 ## Optimization 4: Local Model for Simple Tasks (Week 7-8)
 
-**What we did**: Run a local model (Qwen3.8-27B) for the simplest tasks. Only escalate to API when needed.
+**What we did**: Run a local model (Qwen3.8-27B, on our existing Mac Studio) for the simplest tasks. Only escalate to API when needed.
 
 **Implementation**:
 ```python
@@ -256,11 +258,13 @@ If you're optimizing AI costs, check these:
 
 AI costs can be reduced 60-80% without sacrificing quality. The key optimizations:
 
-1. **Caching** (30-40% savings)
-2. **Model routing** (40-50% savings)
-3. **Request batching** (20-30% savings)
-4. **Local models** (20-30% savings)
-5. **Prompt compression** (20-30% savings)
+1. **Caching** (-34% API cost)
+2. **Model routing** (-30%)
+3. **Request batching** (-16%)
+4. **Local models** (-13%)
+5. **Prompt compression** (-14%)
+
+Each percentage is measured against the API cost at the time that optimization was applied.
 
 These optimizations compound, but they also interact. Measure each one independently, then combine carefully.
 

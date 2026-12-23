@@ -1,7 +1,7 @@
 ---
 title: "Scaling AI Agents: From 10 to 10,000 Daily Requests"
 description: "Real scaling data from 10 to 10,000 daily agent requests. What broke, what we fixed, and the actual infrastructure costs at each scale."
-pubDate: 2026-12-29
+pubDate: 2026-12-14
 tags: ["scaling", "ai-agent", "infrastructure", "real-data", "production", "2026"]
 author: "Kuoo Team"
 ---
@@ -139,13 +139,15 @@ At 10,000 requests/day, complexity explodes. You need sharding, distributed trac
 | 5,000/day | 4x ($640) | $650 | Redis | $1,290 | $0.009 |
 | 10,000/day | 8x ($1,280) | $1,100 | Redis + Local | $2,380 | $0.008 |
 
-**Key insight**: Cost per request dropped 78% as we scaled. Economies of scale are real, but only if you optimize (caching, model routing, local models).
+**Key insight**: Cost per request dropped 78% as we scaled from 100 to 10,000 requests/day ($0.037 → $0.008). Economies of scale are real, but only if you optimize (caching, model routing, local models).
+
+Without optimization, cost scales linearly: 10,000 requests/day would cost 100x as much as 100/day. We actually pay about 22x ($2,380 vs $110).
 
 ## What We'd Do Differently
 
 ### 1. Implement Caching from Day 1
 
-We added caching at 1,000 requests/day. Should have added it at 100. It would have saved us $60/month in API costs and reduced response time by 40%.
+We added caching at 1,000 requests/day. Should have added it at 100. At the 34% reduction we later measured, it would have saved about $10 of our $30/month API bill and reduced response time by 40%.
 
 ### 2. Set Up Auto-Scaling Earlier
 

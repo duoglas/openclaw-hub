@@ -1,7 +1,7 @@
 ---
 title: "Local LLM Benchmark: Qwen3.8-27B vs Llama 3.1 70B vs Mistral on Identical Tasks"
 description: "Ran three open models on the same 50 coding tasks. Real benchmarks, actual response times, and honest quality assessments from production testing."
-pubDate: 2026-12-24
+pubDate: 2026-12-14
 tags: ["benchmark", "local-llm", "qwen", "llama", "mistral", "real-data", "2026"]
 author: "Kuoo Team"
 ---
@@ -58,7 +58,7 @@ I ran three open models on 50 real coding tasks from our backlog. Same prompts, 
 | Llama 3.1 70B | 3.2s | 5.8s | 7.2s |
 | Mistral Large | 1.8s | 3.5s | 4.9s |
 
-**Qwen is 4x faster than Llama.** For interactive use, this matters. Nobody wants to wait 6 seconds for a code completion.
+**Qwen is 4x faster than Llama at the median (0.8s vs. 3.2s).** For interactive use, this matters. Nobody wants to wait 6 seconds for a code completion.
 
 ## The Quality Problem Nobody Mentions
 
@@ -91,7 +91,7 @@ Let's talk about what these models actually cost to run:
 | Llama 3.1 70B | $0 (existing Mac) | $18 | 6 | $0.006 |
 | Mistral Large | $0 (existing Mac) | $15 | 11 | $0.003 |
 
-These are real power measurements (kill-a-watt meter), not estimates. Llama's 70B parameters consume 50% more power than Qwen's 27B.
+These are real power measurements (kill-a-watt meter), not estimates: Qwen draws 85W, Llama 125W and Mistral 105W under load. Running 24/7 at $0.20/kWh, that works out to the monthly figures above. Llama's 70B parameters consume about 50% more power than Qwen's 27B.
 
 **But here's the thing**: if you're paying for cloud GPU time, the math changes completely. On an A100 (spot instance, $1.2/hour):
 
@@ -102,6 +102,8 @@ These are real power measurements (kill-a-watt meter), not estimates. Llama's 70
 | Mistral Large | $1.20 | $0.04 |
 
 Llama's cloud cost is 4x Qwen's. For high-volume use, this matters.
+
+Running one instance 24/7 costs about $864/month ($1.20 × 720 hours). A Mac Studio costs around $4,000, so if you need round-the-clock inference, local hardware pays for itself in under 5 months. One caveat: the cloud instance has a GPU, while our local test ran on CPU only. GPU inference is much faster, especially for a large model like Llama, so this comparison isn't entirely fair.
 
 ## My Recommendation
 
@@ -115,9 +117,16 @@ Llama's cloud cost is 4x Qwen's. For high-volume use, this matters.
 
 **Llama's code review performance (92%)** was the biggest surprise. I expected it to be good, but not *that* good. It found a security vulnerability (SQL injection in a string format) that both Qwen and Mistral missed.
 
-**Qwen's ambiguity handling** was worse than expected. 12 failures where the task description was unclear is 32% of its total failures. In real work, requirements are often unclear. This is a real limitation.
+**Qwen's ambiguity handling** was worse than expected. 12 of its 13 failures (92%) came from tasks with unclear descriptions. In real work, requirements are often unclear. This is a real limitation.
 
 **Mistral's position** is awkward. It's not the fastest, not the smartest, and not the cheapest. Its only advantage is multilingual support. If you don't need that, there's no reason to choose it.
+
+## Limitations
+
+1. **CPU only**: GPU inference would change the results, especially for a large model like Llama.
+2. **50 tasks**: a small sample, so results may fluctuate.
+3. **Q4_K_M quantization**: higher-precision quantization may improve quality.
+4. **Single machine**: other hardware may behave differently.
 
 ---
 

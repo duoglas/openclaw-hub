@@ -1,7 +1,7 @@
 ---
 title: "A/B Testing AI Prompts: 6 Months of Real Experiment Data"
 description: "We ran 47 A/B tests on AI prompts over 6 months. Here are the results, including the ones that failed and taught us nothing."
-pubDate: 2026-12-30
+pubDate: 2026-12-14
 tags: ["ab-testing", "prompt-engineering", "real-data", "experiments", "results", "2026"]
 author: "Kuoo Team"
 ---
@@ -178,7 +178,7 @@ Think through it step by step before answering.
 | Response time | 2.1s | 4.3s | +105% | <0.001 |
 | User satisfaction | 3.8/5 | 4.2/5 | +11% | 0.04 |
 
-**Verdict**: ✅ Step-by-step wins on accuracy, but doubles response time.
+**Verdict**: ✅ Step-by-step wins on accuracy (+13 percentage points, +18% relative), but doubles response time.
 
 **Lesson**: Chain-of-thought helps, but it's slower. Use for complex tasks, not simple ones.
 
@@ -233,7 +233,7 @@ Think through it step by step before answering.
 | Response time | 1.8s | 2.4s | +33% |
 | Token cost | $0.002 | $0.013 | +550% |
 
-**Verdict**: Longer prompts are better, but 6x more expensive.
+**Verdict**: Longer prompts are better, but 6.5x more expensive.
 
 **Lesson**: There's a sweet spot. 200-400 tokens is optimal. Beyond that, diminishing returns.
 
@@ -247,7 +247,7 @@ Think through it step by step before answering.
 **Results**:
 | Metric | A | B | Lift |
 |--------|---|---|------|
-| Consistency | 94% | 78% | +21% |
+| Consistency | 94% | 78% | -17% |
 | Creativity | 2.1/5 | 4.3/5 | +105% |
 | User preference | 41% | 59% | - |
 
@@ -267,7 +267,7 @@ Including 2-3 examples improves output quality by 20-40%. The extra tokens are w
 
 ### 3. Explicit Constraints Prevent Mistakes
 
-Telling the model what NOT to do is as important as telling it what to do. Constraint lists reduce errors by 30-50%.
+Telling the model what NOT to do is as important as telling it what to do. In Test 3, a constraint list raised compliance rates by 30-38% (relative); put the other way, violation rates fell by 72-86%.
 
 ### 4. Theater Doesn't Work
 
@@ -295,7 +295,9 @@ Step-by-step reasoning improves accuracy on complex tasks, but doubles response 
 | Other | 9 | 5 | 3 | 1 |
 | **Total** | **47** | **31** | **14** | **2** |
 
-**Win rate: 66%**. Most "obvious" advice works. Most "theater" advice doesn't.
+**Win rate: 66%** (31/47). Most "obvious" advice works. Most "theater" advice doesn't.
+
+Structure, examples, and constraints won 83-100% of their tests; role assignment and other "theater" won 0%.
 
 ## The Bottom Line
 
@@ -310,4 +312,4 @@ Test your prompts. Measure results. Iterate. That's the only way to know what wo
 
 ---
 
-*47 A/B tests conducted June-December 2026. Sample sizes 50-200 per variant. Statistical significance at p < 0.05. Full data available on request.*
+*47 A/B tests conducted over the 6 months to December 2026. Sample sizes 50-200 per variant. Statistical significance at p < 0.05. Full data available on request.*

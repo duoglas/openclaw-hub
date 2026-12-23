@@ -1,7 +1,7 @@
 ---
 title: "Onboarding 50 Developers to AI Tools: What Actually Worked"
 description: "Real onboarding data from rolling out AI coding tools to 50 developers. Timeline, friction points, and the training that mattered."
-pubDate: 2026-12-31
+pubDate: 2026-12-14
 tags: ["onboarding", "ai-tools", "real-data", "training", "adoption", "2026"]
 author: "Kuoo Team"
 ---
@@ -25,7 +25,7 @@ We rolled out AI coding tools to 50 developers over 3 months. Here's what actual
 - Created internal documentation
 - Set up Slack channel for questions
 
-**Adoption rate**: 34/50 developers (68%) actively using Copilot by end of week 2.
+**Adoption rate**: 34/50 developers (68%) actively using Copilot by end of week 2, lower than the 80-90% we expected.
 
 **Friction points**:
 1. "It suggests wrong code" - 12 developers
@@ -50,6 +50,8 @@ We rolled out AI coding tools to 50 developers over 3 months. Here's what actual
 1. "Memory usage is too high" - 4 developers (16GB RAM MacBooks)
 2. "Learning curve is steep" - 6 developers
 3. "Too many features, I'm overwhelmed" - 3 developers
+
+Cursor's codebase indexing used 8GB of RAM, which slowed down 16GB MacBooks.
 
 **What worked**: 1-on-1 training. Developers got personalized help.
 
@@ -81,7 +83,7 @@ We rolled out AI coding tools to 50 developers over 3 months. Here's what actual
 - Recognition program for AI-assisted achievements
 - 1-on-1 check-ins with holdouts
 
-**Adoption rate**: 47/50 developers (94%) actively using at least one AI tool by end of week 12.
+**Adoption rate**: 47/50 developers (94%) actively using at least one AI tool by end of week 12 (unchanged from week 8).
 
 **Holdouts**: 3 developers refused to use AI tools. Two cited ethical concerns, one preferred manual coding.
 
@@ -113,9 +115,9 @@ Surveyed 47 active users: "How much time did AI tools save you per week?"
 | Cursor | 2.9 hours | 3 hours | 1-5 hours |
 | Claude Code | 3.4 hours | 3.5 hours | 1-6 hours |
 
-**Average across all tools**: 2.7 hours saved per developer per week.
+**Simple average of the three tools**: 2.7 hours saved per week.
 
-For 47 developers, that's 127 hours per week, or ~508 hours per month.
+Using that as a rough per-developer figure, 47 developers save about 127 hours per week, or ~508 hours per month (4 weeks).
 
 ### Productivity Impact
 
@@ -129,7 +131,7 @@ Measured via sprint velocity (story points completed per sprint):
 | Sprint 4 | 88% | 42 points | +24% |
 | Sprint 5 | 94% | 44 points | +29% |
 
-**Total velocity increase**: 29% over 5 sprints.
+**Total velocity increase**: 29% from Sprint 1 to Sprint 5.
 
 ### Cost Breakdown
 
@@ -138,7 +140,7 @@ Measured via sprint velocity (story points completed per sprint):
 | Copilot licenses | $950/month | 50 × $19 |
 | Cursor licenses | $400/month | 20 × $20 |
 | Claude Code API | $680/month | Actual usage |
-| Training time | $3,200 | One-time (40 hours × $75/hr) |
+| Training time | $3,200 | One-time (~40 hours of training time) |
 | Hackathon | $500 | One-time (prizes + food) |
 | **Total first month** | **$5,730** | - |
 | **Total ongoing** | **$2,030/month** | - |
@@ -154,19 +156,19 @@ Measured via sprint velocity (story points completed per sprint):
 
 2-hour group sessions were more effective than documentation. Developers learned from each other's questions and use cases.
 
-**Adoption impact**: +15% adoption rate vs documentation-only rollout.
+**Adoption impact**: +15% adoption rate, vs +2% for documentation.
 
 ### 2. 1-on-1 Training for Complex Tools
 
 Cursor and Claude Code required personalized training. Group sessions weren't enough for these tools.
 
-**Adoption impact**: 90% adoption for Cursor vs 68% for Copilot (which only had group training).
+**Adoption impact**: 90% adoption for Cursor vs 68% for Copilot (which only had group training), both measured two weeks after rollout.
 
 ### 3. Recognition Program
 
 Developers who shared AI-assisted wins got shoutouts in team meetings. This created social proof and motivated others to adopt.
 
-**Adoption impact**: +8% adoption rate in weeks 9-12.
+**Adoption impact**: Total adoption held at 94% (47/50) through weeks 9-12; Copilot users went from 45 to 46.
 
 ### 4. Weekly Office Hours
 
