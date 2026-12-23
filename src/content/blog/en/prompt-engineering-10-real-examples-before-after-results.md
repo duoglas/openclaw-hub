@@ -353,7 +353,7 @@ Help debug this issue: [description]
 ```
 
 ### Improved (523 characters)
-```
+````text
 Debug this production issue:
 
 Symptoms: [what's happening]
@@ -373,7 +373,7 @@ Provide:
 4. Long-term fix (prevent recurrence)
 
 Do not suggest "restart the server" as a fix.
-```
+````
 
 ### Results
 | Metric | Before | After | Change |

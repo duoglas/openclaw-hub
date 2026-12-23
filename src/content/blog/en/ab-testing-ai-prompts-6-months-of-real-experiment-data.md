@@ -73,7 +73,7 @@ Generate unit tests for this function.
 ```
 
 **Variant B (Treatment)**:
-```
+````text
 Generate unit tests for this function.
 
 Example test structure:
@@ -86,7 +86,7 @@ def test_function_name():
     # Assert
     assert result == expected
 ```
-```
+````
 
 **Results**:
 | Metric | A | B | Lift | p-value |
