@@ -4,6 +4,8 @@ import GrowthEvent from '../../../components/GrowthEvent.astro';
 import { getCollection } from 'astro:content';
 import { isDailySlug } from '../../../utils/contentSeries';
 
+import { isBackfill } from '../../../utils/briefing';
+
 const siteUrl = 'https://kuoo.uk';
 const posts = (await getCollection('blog'))
   .filter(p => p.data.lang === 'en')
@@ -15,7 +17,7 @@ const olderPosts = posts.slice(1);
 const getSlug = (post) => post.id.replace(/^en\//, '').replace(/\.md$/, '');
 const latestSlug = latestPost ? getSlug(latestPost) : '';
 const latestHref = latestSlug ? `/en/blog/${latestSlug}/` : '/en/daily/rss.xml';
-const latestDate = latestPost?.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const latestDate = latestPost?.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const itemListSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -35,20 +37,20 @@ const itemListSchema = {
   }),
 };
 ---
-<BaseLayout title="AI & Tech Daily" description="Continuous AI/tech daily brief reading with latest brief, archive, and RSS feed." lang="en">
+<BaseLayout title="AI & Tech Daily" description="Explore AI and technology briefs by edition date, including labeled archive backfills. Subscribe via RSS when new editions are published." lang="en">
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
 
   <h1>📰 AI & Tech Daily</h1>
-  <p style="margin:0.6rem 0 1rem; color:var(--text-muted);">Read the newest brief first, then continue through the archive in date order.</p>
+  <p style="margin:0.6rem 0 1rem; color:var(--text-muted);">Sorted by edition date. We publish when there is enough evidence, not every day. Prices, permissions and availability in backfills reflect the original reporting period.</p>
 
   {latestPost && (
     <section class="card daily-index-hero" aria-label="Latest AI and tech daily brief">
-      <div class="daily-index-hero__meta">Latest brief · {latestDate}</div>
+      <div class="daily-index-hero__meta">Latest edition · {latestDate}{isBackfill(latestPost.body) && ' · Archive backfill'}</div>
       <h2 style="margin:0 0 0.5rem; border:0; padding:0;">{latestPost.data.title}</h2>
       <p style="margin:0 0 1rem; color:var(--text-muted);">{latestPost.data.description}</p>
       <div class="daily-index-hero__actions">
-        <a class="daily-index-hero__btn" href={latestHref} data-daily-index-growth="latest" data-lang="en">Open latest brief →</a>
-        <a class="daily-index-hero__link" href="/en/daily/rss.xml" data-daily-index-growth="rss" data-lang="en">Subscribe to the daily AI &amp; tech brief →</a>
+        <a class="daily-index-hero__btn" href={latestHref} data-daily-index-growth="latest" data-lang="en">Read this edition →</a>
+        <a class="daily-index-hero__link" href="/en/daily/rss.xml" data-daily-index-growth="rss" data-lang="en">Get new editions via RSS →</a>
       </div>
     </section>
   )}
@@ -62,7 +64,7 @@ const itemListSchema = {
           <h3 style="margin:0 0 6px;">{post.data.title}</h3>
           <p style="margin:0 0 6px; color:#999;">{post.data.description}</p>
           <div style="font-size:0.85rem; color:#666;">
-            {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })}
+            {post.data.pubDate.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}{isBackfill(post.body) && ' · Archive backfill'}
           </div>
         </div>
       </a>

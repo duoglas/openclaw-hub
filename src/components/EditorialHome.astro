@@ -6,6 +6,7 @@ import HomeQuickstartCTA from './HomeQuickstartCTA.astro';
 import HomeCreatorCTA from './HomeCreatorCTA.astro';
 import LatestDailySpotlight from './LatestDailySpotlight.astro';
 import { getCollection } from 'astro:content';
+import { isBackfill } from '../utils/briefing';
 import { isDailySlug } from '../utils/contentSeries';
 import { articleSlug, type SiteLanguage } from '../utils/editorialTopics';
 interface Props { lang: SiteLanguage; }
@@ -20,7 +21,7 @@ const picks = [
   ['ai-guide-qwen-local-model-selection', '判断机器能否装下模型', 'Check memory requirements', 'memory'],
   ['ab-testing-ai-prompts-6-months-of-real-experiment-data', '对比两版提示词', 'Compare prompt revisions', 'paired'],
   ['local-llm-benchmark-qwen-vs-llama-vs-mistral-real-tasks', '把超时计入跑分', 'Account for timeouts', ''],
-  ['ai-agent-monitoring-what-we-track-how-we-alert', '核对任务回执', 'Reconcile task receipts', ''],
+  ['agentic-engineering-guide', '测试包邮边界', 'Test shipping thresholds', ''],
   ['ai-guide-deepseek-harness-architecture-safety', '检查工具权限', 'Review tool permissions', ''],
 ];
 const guides = picks.map(([slug, labelZh, labelEn, tool]) => {
@@ -33,9 +34,7 @@ const guides = picks.map(([slug, labelZh, labelEn, tool]) => {
   <HomeHero lang={lang} />
   <nav class="calculators" aria-label={zh ? '免费计算器' : 'Free calculators'}>
     <strong>{zh ? '免费计算器' : 'Free calculators'}</strong>
-    <a href={`/${lang}/tools/#cost`}>{zh ? 'API 月成本' : 'API budget'}</a>
-    <a href={`/${lang}/tools/#memory`}>{zh ? '显存估算' : 'VRAM estimate'}</a>
-    <a href={`/${lang}/tools/#paired`}>{zh ? '提示词 A/B 测试' : 'Prompt A/B test'}</a>
+    <a href={`/${lang}/tools/`}>{zh ? '全部计算器' : 'All calculators'}</a>
   </nav>
   <FeaturedGuides lang={lang} />
   <section aria-labelledby="latest-guides">
@@ -45,14 +44,13 @@ const guides = picks.map(([slug, labelZh, labelEn, tool]) => {
       <p class="task-label">{label}</p>
       <h3><a href={`/${lang}/blog/${articleSlug(post.id)}/`}>{post.data.title}</a></h3>
       <p class="summary">{post.data.description}</p>
-      {tool && <a class="try" href={`/${lang}/tools/#${tool}`}>{zh ? `打开计算器：${label}` : `Calculator: ${label}`} →</a>}
+      {tool === 'paired' && <a class="try" href={`/${lang}/tools/#${tool}`}>{zh ? `打开计算器：${label}` : `Calculator: ${label}`} →</a>}
     </article>)}</div>
   </section>
   <section class="news-area" aria-label={zh ? '最新简报与订阅' : 'Latest briefing and subscriptions'}>
     <h2>{zh ? '值得跟进的变化' : 'Changes worth following'}</h2>
     <p class="section-note">{zh ? '关注会影响工具使用、兼容性、安全与成本的变化；资料不足时不凑篇数。' : 'Updates that affect tools, compatibility, security and cost. No filler when the evidence is insufficient.'}</p>
-    {daily && <LatestDailySpotlight lang={lang} title={daily.data.title} description={daily.data.description} href={`/${lang}/blog/${articleSlug(daily.id)}/`} dateLabel={daily.data.pubDate.toISOString().slice(0,10)} rssHref={`/${lang}/daily/rss.xml`} />}
-    <p><a href={`/${lang}/daily/`}>{zh ? '简报归档' : 'Briefing archive'}</a> · <a href={`/${lang}/daily/rss.xml`}>RSS</a></p>
+    {daily && <LatestDailySpotlight lang={lang} backfill={isBackfill(daily.body)} title={daily.data.title} description={daily.data.description} href={`/${lang}/blog/${articleSlug(daily.id)}/`} dateLabel={daily.data.pubDate.toISOString().slice(0,10)} rssHref={`/${lang}/daily/rss.xml`} />}
   </section>
   <details class="legacy"><summary>{zh ? 'OpenClaw 入门与 Skill 发布' : 'OpenClaw quickstart & skill publishing'}</summary><HomeQuickstartCTA lang={lang} /><HomeCreatorCTA lang={lang} /></details>
 </BaseLayout>

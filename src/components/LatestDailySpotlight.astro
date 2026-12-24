@@ -7,32 +7,29 @@ interface Props {
   description: string;
   href: string;
   dateLabel: string;
+  backfill: boolean;
   rssHref: string;
 }
 
 const { lang, title, description, href, dateLabel, rssHref } = Astro.props;
 const isZh = lang === 'zh';
 
-const eyebrow = isZh ? '最新一期 · AI 简报' : 'Latest published AI brief';
-const headline = isZh ? '先读最新日报，再继续看教程' : 'Read the latest brief before the guides';
-const body = isZh
-  ? '查看最近发布的 AI 新闻摘要、原文链接与影响分析。请留意发布日期，最新一期不一定是今天的新闻。'
-  : 'Read the most recently published brief, its source links, and practical implications. Check the publication date: the latest edition may not be from today.';
-const primaryText = isZh ? '打开最新日报 →' : 'Open latest brief →';
-const rssText = isZh ? '订阅日报 RSS →' : 'Subscribe to daily RSS →';
-const listText = isZh ? '连续阅读日报 →' : 'Browse all daily briefs →';
+const eyebrow = isZh ? '最近一期' : 'Latest edition';
+const headline = isZh ? 'AI 与科技简报' : 'AI and technology brief';
+const body = isZh ? '不定期更新。日期为期号，历史补录不代表当天新发布。' : 'Published as evidence becomes available, not daily. Edition dates do not imply same-day announcements.';
+const primaryText = isZh ? '阅读这期简报 →' : 'Read this edition →';
+const rssText = isZh ? '订阅简报 RSS →' : 'Subscribe via RSS →';
+const listText = isZh ? '简报归档 →' : 'Browse the archive →';
 const listHref = isZh ? '/zh/daily/' : '/en/daily/';
 ---
 
 <section class="daily-spotlight" aria-label={headline}>
-  <div class="daily-spotlight__meta">{eyebrow} · {dateLabel}</div>
+  <div class="daily-spotlight__meta">{eyebrow} · {dateLabel}{Astro.props.backfill && (isZh ? ' · 历史补录' : ' · Archive backfill')}</div>
   <div class="daily-spotlight__grid">
     <div>
       <h2 class="daily-spotlight__headline">{headline}</h2>
       <p class="daily-spotlight__body">{body}</p>
-      <a class="daily-spotlight__titleLink" href={href} data-growth="daily-latest" data-lang={lang}>
-        {title}
-      </a>
+      <h3 class="daily-spotlight__titleLink">{title}</h3>
       <p class="daily-spotlight__desc">{description}</p>
     </div>
     <div class="daily-spotlight__actions">
