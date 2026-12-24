@@ -17,3 +17,13 @@ Use three fictional pages. A gives the old seven-day return window. B changes th
 Check whether B can be found directly by document identifier, whether it appears in the top three semantic results, whether it ranks first when the consumer takes only one result, and whether the final answer cites B and says fourteen days.
 
 A result order of A, C, B includes the right document but fails a first-result-only workflow. If B ranks first and the answer still says seven days, inspect context assembly and evidence use instead. A separate record for each stage gives the reviewer a much narrower repair task.
+
+## Case-Level FAQ
+
+### Did ChatGPT dictation change the question before retrieval?
+
+Compare typed text with voice input using the same fictional purchase. If the dictation model turns June 8 into May 8, a seven-day answer may follow from the wrong date rather than a ranking error. Repeat with the corrected transcript. In an OpenClaw comparison, keep the [model fallback chain](/en/blog/openclaw-model-fallback-strategy/) fixed.
+
+### What if a personal finance test needs a different data boundary?
+
+For a hypothetical cohort of US Plus users, use mock statements with distinct account IDs. Include a highly relevant page from another mock account: returning it is an isolation failure even if the amount is right. The cohort is an example, not a claim about product eligibility. Map [the agent’s role](/en/blog/what-is-openclaw/) and [the host storing the test index](/en/blog/openclaw-vps-deployment-complete-guide/) before testing.

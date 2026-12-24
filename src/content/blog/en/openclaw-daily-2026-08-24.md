@@ -12,25 +12,33 @@ A supplier can confirm production without establishing access for a particular c
 
 ## Top 5 Stories
 
-### 1. Supplier milestone
+### 1. NVIDIA names Nebius as first Groq 3 LPX adopter
 
 [NVIDIA’s August 24 release](https://nvidianews.nvidia.com/news/nvidia-groq-3-lpx-now-in-full-production-with-world-class-speed-for-agentic-ai) reports full production of Groq 3 LPX and names Nebius as first adopter. That does not confirm provisioning for another tenant.
 
-### 2. Site identification
+### 2. NVIDIA reports Firebird’s launch in Armenia
 
 [The August 8 Firebird report](https://blogs.nvidia.com/blog/firebird-ai-factory-armenia-blackwell-rubin-dsx/) describes a launch in Armenia. Connecting an individual workload to the site would require placement records.
 
-### 3. Installed equipment
+### 3. NVIDIA describes Spectrum-6 optical options
 
 [The July 21 Spectrum-6 description](https://blogs.nvidia.com/blog/nvidia-spectrum-six-arrives-in-gigascale-ai-factories/) lists pluggable and co-packaged optics. Supporting both options does not establish which one a site installed.
 
-### 4. Job tracking
+### 4. Google supports background jobs for Gemini
 
 [Google’s June 22 announcement](https://blog.google/innovation-and-ai/technology/developers-tools/interactions-api-general-availability/) covers background execution in the Interactions API. A job reference is more useful than an old loading screen when a user returns.
 
-### 5. Ownership
+### 5. OpenAI Presence routes work to a person
 
 [The July 22 Presence article](https://openai.com/zh-Hans-CN/index/introducing-openai-presence/) describes rules for routing to a person. A handoff request and a resolution by that person deserve separate records.
+
+## Evidence Matrix
+
+- [NVIDIA, August 24](https://nvidianews.nvidia.com/news/nvidia-groq-3-lpx-now-in-full-production-with-world-class-speed-for-agentic-ai): Full production is a supplier milestone. To verify access, ask for a provisioned resource identifier in the customer account.
+- [NVIDIA, August 8](https://blogs.nvidia.com/blog/firebird-ai-factory-armenia-blackwell-rubin-dsx/): A facility location identifies the site. Only a placement record could tie the example job to that site.
+- [NVIDIA, July 21](https://blogs.nvidia.com/blog/nvidia-spectrum-six-arrives-in-gigascale-ai-factories/): NVIDIA lists both pluggable and co-packaged optics for Spectrum-6. Check an installed part number before ordering a replacement.
+- [Google, June 22](https://blog.google/innovation-and-ai/technology/developers-tools/interactions-api-general-availability/): When a Gemini task runs in the background, look up its original job ID before resubmitting. A second submission can create duplicate work.
+- [OpenAI, July 22](https://openai.com/zh-Hans-CN/index/introducing-openai-presence/): An escalation rule specifies when to transfer work. Track acceptance and resolution separately to measure the remaining wait.
 
 ## Practical Cases
 

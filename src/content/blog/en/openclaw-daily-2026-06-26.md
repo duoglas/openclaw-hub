@@ -17,3 +17,11 @@ Imagine a knowledge base whose nightly index used to take 100 minutes to build. 
 Record three intervals: submission to searchable document, question to retrieved candidates, and candidates to complete answer. A missing correction from yesterday points first to the ingestion interval. A slow answer on every query calls for checking the other two.
 
 Hold the collection and query set fixed and verify index completeness. A faster run that skipped half the material is not a valid comparison.
+
+## Case-Level FAQ
+
+### How would you isolate a stale answer in a Slack-based Claude Tag test?
+
+Use a synthetic channel with a dated correction. Record the intended channel memory scope and ask for the corrected value in that channel. If a direct lookup succeeds but the answer is old, inspect the retrieved version before rebuilding anything. A separate test outside the authorized channel should not reveal the correction.
+
+For an independent OpenClaw reproduction, document [where the index runs](/en/blog/openclaw-vps-deployment-complete-guide/) and whether [model fallback](/en/blog/openclaw-model-fallback-strategy/) changed the answering model. This is a test design, not a claim that Claude Tag uses the NVIDIA stack.
