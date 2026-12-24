@@ -1,82 +1,38 @@
 ---
-title: "OpenClaw + Telegram Automation Playbook (2026)"
-description: "A practical playbook for running OpenClaw on Telegram: message flows, command design, reliability, and security hardening."
+title: "OpenClaw and Telegram: test whether a repeated update creates a second ticket"
+description: "Run a local SQLite exercise with two fictional bots, repeated deliveries and a reopened database. Separate ticket uniqueness from confirmation that a reply reached the user."
 pubDate: 2026-02-10
 tags: ["openclaw", "telegram", "automation", "guide"]
 category: "tutorial"
 lang: "en"
 ---
 
-## What this article is about
+A person can send “change my address” twice. A delivery system can also deliver one update twice. Deduplicating by message text cannot distinguish those cases.
 
-This guide focuses on **OpenClaw / AI 自动化 + Telegram Automation Playbook** and turns it into a practical workflow you can execute today. The goal is not theory-heavy discussion. The goal is execution quality: make one clear improvement, verify it with evidence, and keep a safe rollback path.
+The [Telegram Bot API Update definition](https://core.telegram.org/bots/api#update) describes `update_id` as a way to recognize repeated updates. This example models an adjacent ticket receiver, not an assertion about OpenClaw internals. It assumes the receiving layer exposes the original update identifier.
 
-If you are new to this area, do not start with a complex architecture. Start with a minimum viable path that is observable and easy to debug. A simple workflow that runs reliably is always more valuable than an advanced workflow that fails silently.
+## Try a temporary database
 
-## Define success before touching configuration
+```python
+import sqlite3, tempfile
+from pathlib import Path
+with tempfile.TemporaryDirectory() as folder:
+    path = Path(folder) / 'tickets.db'
+    db = sqlite3.connect(path)
+    db.execute('CREATE TABLE tickets(bot TEXT, uid INTEGER, PRIMARY KEY(bot, uid))')
+    for event in [('A', 41), ('A', 41), ('B', 41), ('A', 42)]:
+        db.execute('INSERT INTO tickets VALUES (?, ?) ON CONFLICT(bot, uid) DO NOTHING', event)
+    db.commit()
+    db.close()
+    db = sqlite3.connect(path)
+    print(db.execute('SELECT * FROM tickets ORDER BY bot, uid').fetchall())
+    db.close()
+```
 
-Before any change, write down three things:
+Expect `[('A', 41), ('A', 42), ('B', 41)]`. Bot A’s repeated 41 creates no extra row. Bot B’s 41 remains independent. Reopening the database tests persistence beyond an in-memory set. Replace the final event with `('A', 41)` and only two rows should remain.
 
-- The exact problem you are solving
-- The success metric (uptime, latency, error rate, or manual intervention count)
-- A time box for validation
+## Three tickets do not prove three replies
 
-A useful pattern is to split the outcome into three layers:
+Suppose the receiver commits the row but the outgoing response fails. A later uniqueness conflict proves that the ticket exists. It does not establish successful notification. Keep delivery state separately and reconcile any previous send before deciding whether another reply is necessary.
 
-1. **Working** — the flow completes end-to-end
-2. **Stable** — it runs for several days without regression
-3. **Maintainable** — someone else can operate it with documentation
-
-This prevents random “configuration drift” and keeps your implementation reviewable.
-
-## Practical implementation sequence
-
-### 1) Audit first, then modify
-Check current health before you edit anything. Confirm service status, dependency reachability, and recent error patterns. If you skip this step, you will likely debug the wrong layer.
-
-### 2) Change one variable at a time
-Do not batch unrelated changes. Single-variable edits make root-cause analysis fast and reduce rollback complexity.
-
-### 3) Record each change as an operation note
-For every edit, capture:
-- what changed,
-- why it changed,
-- what evidence confirms improvement.
-
-A short log is enough, but it must exist.
-
-### 4) Prepare rollback before release
-A “fix” without rollback is an outage waiting to happen. Define a five-minute rollback path before pushing changes into production-like usage.
-
-### 5) Automate repeated actions
-If you repeat an action more than three times, script it. Repetition without automation produces avoidable human error.
-
-## Common failure modes
-
-- **Looking only at final output, not process logs**  
-  Mitigation: validate both user-facing result and service logs.
-
-- **Configuration is correct, but account permission is wrong**  
-  Mitigation: verify identity and access scope early.
-
-- **Too many edits in one round**  
-  Mitigation: small batches, explicit checkpoints.
-
-- **Temporary workaround becomes permanent**  
-  Mitigation: mark temporary changes with expiry conditions and follow-up tasks.
-
-## Reusable checklist
-
-- [ ] Success metric is explicit and measurable
-- [ ] Pre-change snapshot is saved
-- [ ] Post-change validation is captured
-- [ ] Rollback path is tested or documented
-- [ ] Repeated actions are scripted
-
-## Final takeaway
-
-For **OpenClaw / AI 自动化 + Telegram Automation Playbook**, the biggest performance gain usually comes from sequence discipline, not from adding more tools. Follow this order:
-
-**Audit → minimal change → immediate validation → safe rollback → automation**
-
-This keeps quality high, reduces operational risk, and makes future optimization far easier for both you and your team.
+This exercise tests storage only. If no update arrives, start with the [Telegram troubleshooting guide](/en/blog/openclaw-telegram-troubleshooting-guide/). Combining separate inquiries about a single order requires [business counting rules](/en/blog/telegram-ai-automation-for-business-playbook/) instead.

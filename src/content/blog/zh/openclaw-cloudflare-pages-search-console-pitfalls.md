@@ -1,56 +1,39 @@
 ---
-title: "OpenClaw Hub 上线复盘：Cloudflare Pages + Search Console 常见坑"
-description: "从部署失败、sitemap、noindex 到 API 授权，这篇复盘总结了 OpenClaw Hub 实战中的关键坑位与修复方案。"
+title: "Cloudflare Pages 发布后搜不到网页：从生产网址查到子站点地图"
+description: "区分预览成功、正式页面可访问、站点地图已处理与网页已收录。用本地 XML 示例识别索引和网址列表，找出下一步该查哪一层。"
 pubDate: 2026-02-10
 tags: ["openclaw", "cloudflare", "search-console", "seo", "guide"]
 category: "guide"
 lang: "zh"
 ---
 
-## 这次踩到的关键坑
+同事发来预览链接，文章标题已经更新。正式域名却还是旧标题。此时先不要向搜索引擎重复提交站点地图：它处理不了尚未出现在正式地址上的内容。
 
-### 1）把 Pages 当成 Worker 部署
-错误做法：`wrangler deploy`  
-正确做法：Pages 走 Git 自动部署，或 `wrangler pages deploy dist`。
+## 从读者实际打开的地址开始
 
-### 2）根路径 `/` 被 noindex
-如果 `/` 只是重定向页，Google 可能标记 noindex。  
-修复：把 `/` 改成可索引的语言选择页（EN / 中文）。
+[Cloudflare 的预览部署说明](https://developers.cloudflare.com/pages/configuration/preview-deployments/)明确区分预览与生产。记录生产域名、预期路径和一段新版本独有的文字。打开正式网址，检查跳转终点和正文。仅有 200 状态码还不够，站点可能把不存在的路径统一返回首页。
 
-### 3）sitemap 入口不统一
-有些工具默认找 `/sitemap.xml`，而 Astro 默认是 `sitemap-index.xml`。  
-修复：保留 `sitemap-index.xml`，再新增一个 `sitemap.xml` 兼容入口。
+如果正文正确，再查源代码里的 `canonical` 是否指到预期网址，并查看页面的 robots 指令及响应头 `X-Robots-Tag`。如果页面明确要求不收录，应该先找出是哪一层设置的，而不是靠重新提交覆盖它。
 
-### 4）国内网络下 OpenClaw 访问 Claude 不稳定
-症状：OpenClaw 调用 Claude API 时，在国内网络下可能出现连接失败或超时。  
-修复思路：
-- 代理保持在网关层（例如 proxychains）
-- 对浏览器进程单独指定代理：`--proxy-server=http://<proxy-host>:<port>`
-- 对本地回环地址（127.0.0.1 / localhost）做直连排除，避免把本地 RPC 也错误送进代理
+## 索引里的一个地址可能代表很多页
 
-这样配置后，国内网络下 OpenClaw 调用 Claude 的稳定性会明显提升。
+下面两个字符串是本地样例。把索引中的 `loc` 数量当作文章数量，会把两篇文章误报为一篇。
 
-### 5）浏览器控制链路优化（重点）
-根因是 Chrome 继承 `LD_PRELOAD` 导致 GPU 进程崩溃，browser control 经常超时。  
-我们做了三步优化：
-1. 创建 Chrome wrapper 脚本（启动前 `unset LD_PRELOAD`）
-2. 在 wrapper 里显式注入代理参数 `--proxy-server=...`
-3. OpenClaw 配置中指定 `browser.executablePath` 指向 wrapper，并设置 `browser.noSandbox=true`
+```python
+from xml.etree import ElementTree as ET
+index = '<sitemapindex><sitemap><loc>part.xml</loc></sitemap></sitemapindex>'
+part = '<urlset><url><loc>https://example.org/a/</loc></url><url><loc>https://example.org/b/</loc></url></urlset>'
+for text in (index, part):
+    root = ET.fromstring(text)
+    print(root.tag.split('}')[-1], len(root.findall('./*/{*}loc')))
+```
 
-优化后，浏览器控制恢复稳定，可继续自动化操作 Search Console。
+输出是 `sitemapindex 1` 和 `urlset 2`。前者数文件，后者数网址。真实文件可能带 XML 命名空间，所以查找 `loc` 时使用通配符。这里只解析自写样例，不下载外部文件。
 
-### 6）Search Console API OAuth 403
-应用未验证+测试用户未加入会直接被拒绝。  
-修复：在 OAuth consent screen 添加测试用户，并完成授权同意。
+## Search Console 的三个问题
 
-## 上线后的建议流程
+- 提交是否被接收？看提交记录，不凭按钮变灰判断。
+- 地图是否被读取？点进索引，看子地图的上次读取时间、状态和发现数量。
+- 指定页面是否已收录？在网址检查中看对应的规范网址和上次抓取时间。
 
-1. 先保证页面可访问（自定义域名 + HTTPS）  
-2. 再提 `sitemap-index.xml` 和 `sitemap.xml`  
-3. 然后请求核心页面编入索引（首页/分类/核心文章）  
-4. 最后再做内容自动化，不要反过来
-
-## 总结
-
-技术 SEO 的本质不是“玄学优化”，而是把每个链路错误都显式修好。  
-站点一旦跑通，后面的增长效率会高很多。
+[Google 的站点地图指南](https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap)说明提交只是提示。子地图处理成功也没有承诺收录每一页。若报告时间早于改版，保留旧数据作为基线，等新抓取记录出现再判断。

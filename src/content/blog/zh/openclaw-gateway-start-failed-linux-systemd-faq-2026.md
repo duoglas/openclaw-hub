@@ -1,177 +1,36 @@
 ---
-title: "OpenClaw Gateway 启动失败 FAQ（2026）：Linux / systemd 一步步修复指南"
-description: "面向高频故障的 OpenClaw Gateway 启动失败排查教程：mode 配置、端口冲突、bind/auth 拒绝、systemd 崩溃恢复。附可直接执行命令与稳定化建议。"
+title: "OpenClaw Gateway 在 Linux 上启动失败：怎么判断是端口冲突还是服务反复退出？"
+description: "按错误出现的顺序区分配置拒绝、端口占用、绑定限制和 systemd 重启循环。只读检查当前服务，不按进程名批量停止程序。"
 pubDate: 2026-03-03
 tags: ["openclaw", "gateway", "linux", "systemd", "deployment", "troubleshooting"]
 category: "guide"
 lang: "zh"
 ---
 
-如果你遇到 `openclaw gateway start` 启动失败，这篇就是给你的**实操 FAQ**。
+如果日志最后一行是“启动次数过多”，先往前找第一次退出时的错误。最后一行可能只是 systemd 停止重试的原因，并不解释程序为什么退出。
 
-目标：不绕弯，按错误特征快速定位并恢复服务。
+## 先确定自己在看哪个服务
 
----
-
-## 先看结论：80% 启动失败都在这 4 类
-
-1. `gateway.mode` 不是 `local`（本地模式被阻止）
-2. 端口被占用（常见 `EADDRINUSE`）
-3. 非本地绑定但未配置认证（`refusing to bind ... without auth`）
-4. systemd 环境异常（Node 版本、权限、环境变量）
-
----
-
-## 0) 一次性体检（先执行再看下文）
+下面以用户级 systemd 单元 `openclaw-gateway.service` 为例。在服务所属的用户会话里运行，先检查实际单元名。若使用系统级服务、容器或其他管理方式，不要把这里的“未找到单元”当成程序没有安装。
 
 ```bash
-openclaw status
-openclaw gateway status
-openclaw doctor
-openclaw logs --follow
-```
-
-如果日志里出现明确报错关键字（例如 `Gateway start blocked`、`EADDRINUSE`、`without auth`），直接跳到对应章节。
-
----
-
-## 1) 报错：`Gateway start blocked: set gateway.mode=local`
-
-### 现象
-
-`openclaw gateway start` 直接失败，并提示设置 `gateway.mode=local`。
-
-### 修复
-
-```bash
-openclaw config set gateway.mode local
-openclaw gateway restart
+systemctl --user show openclaw-gateway.service -p LoadState -p ActiveState -p SubState -p Result -p NRestarts
 openclaw gateway status
 ```
 
-### 为什么会发生
+隔一小段时间再记一次重启计数。假设两次都看到 `active`，但计数从 4 变到 9。只要是同一单元、期间没有重置计数，就说明这段时间发生了五次自动重启。它不等于服务连续可用。
 
-常见于配置迁移后 `gateway.mode` 不是本地模式，或残留了旧配置。
+## 根据第一条明确错误选下一步
 
----
+| 观察到的现象 | 下一项核对 | 应避免的动作 |
+|---|---|---|
+| `Gateway start blocked` 并提到 `gateway.mode` | 当前实例应该在本机运行还是连接远端？服务与命令行是否读取同一配置？ | 为清掉报错直接改成本地模式 |
+| `EADDRINUSE` | 已有实例是否就是要使用的服务？核对端口、服务归属和进程启动时间 | 按进程名结束所有同类程序 |
+| 拒绝在缺少认证时绑定 | 实际监听范围与认证要求是否匹配 | 关闭认证或扩大监听范围 |
+| 启动后反复退出 | 在本机查看第一次失败前后的服务日志，区分配置失败和运行中退出 | 在没有新证据时持续重启 |
 
-## 2) 报错：`EADDRINUSE`（端口冲突）
+例如端口已有监听者，且预期实例的状态检查也成功，可能是第二个启动请求失败。先核实是否重复启动，不要中断原来正在提供服务的实例。
 
-### 现象
+## 怎样才算恢复
 
-Gateway 启动时报端口已占用。
-
-### 修复
-
-```bash
-sudo lsof -i :18789
-# 或
-sudo ss -tlnp | grep 18789
-
-openclaw gateway stop
-kill <占用端口PID>
-openclaw gateway start
-```
-
-### 常见根因
-
-- 旧 gateway 进程未退出
-- 多实例并行启动
-- 其他程序占用了默认端口
-
----
-
-## 3) 报错：`refusing to bind gateway ... without auth`
-
-### 现象
-
-你把 `gateway.bind` 设成了非 `127.0.0.1`，但没有认证配置。
-
-### 修复方案 A（单机推荐）
-
-```bash
-openclaw config set gateway.bind "127.0.0.1"
-openclaw gateway restart
-```
-
-### 修复方案 B（确需远程访问）
-
-```bash
-openclaw config set gateway.auth.token "YOUR_STRONG_TOKEN"
-openclaw gateway restart
-```
-
-> 建议：除非明确需要远程暴露，否则优先本地绑定 + 反向代理/隧道方案。
-
----
-
-## 4) systemd 下反复崩溃：怎么查
-
-### 快速检查命令
-
-```bash
-journalctl --user -u openclaw-gateway --no-pager -n 120
-which node
-node -v
-```
-
-### 重点排查
-
-- Node 版本是否满足要求（通常 Node 22+）
-- `~/.openclaw/.env` 是否包含必需密钥
-- 当前 service 用户是否有 `~/.openclaw` 目录读写权限
-
-如果你刚升级过 Node 或 OpenClaw，先执行一次完整重启：
-
-```bash
-openclaw gateway stop
-openclaw gateway start
-openclaw gateway status
-```
-
----
-
-## 5) 一键收敛排查链路（复制即用）
-
-```bash
-openclaw status
-openclaw gateway status --deep
-openclaw doctor --deep
-openclaw gateway restart
-openclaw logs --follow
-```
-
-日志稳定后，再验证一次业务链路（例如 Telegram 发一条消息、浏览器 relay 打开一次）确认问题已闭环。
-
----
-
-## 6) FAQ（高频）
-
-### Q1：为什么我本地能跑，重启后又挂？
-
-A：通常是“多实例冲突 + 端口占用 + 启动顺序”问题。建议只保留一个常驻实例并交给 systemd 托管。
-
-### Q2：端口冲突能不能直接换端口？
-
-A：可以，但先确认冲突根因。若是残留进程，直接清理更稳，避免后续 relay / channel 配置错位。
-
-### Q3：必须上云吗？
-
-A：不必须，但如果你需要 24/7 稳定在线（尤其 Telegram 轮询与远程 relay），云主机通常比本地笔记本更稳定。
-
-常见选择（本文仅推荐这三家）：
-
-- [腾讯云](https://curl.qcloud.com/1PS2iJEg)：国内链路稳定，适合中文用户
-- [Vultr](https://www.vultr.com/?ref=7566454)：机房覆盖广，部署灵活
-- [DigitalOcean](https://m.do.co/c/0090e7c2aec0)：文档友好，运维门槛低
-
----
-
-## 7) 最短恢复路径（给着急上线的人）
-
-1. `openclaw logs --follow` 看清首个报错关键词
-2. 按本 FAQ 对应章节处理（mode / port / bind-auth / systemd）
-3. `openclaw gateway status` 确认运行中
-4. 做一次真实消息链路验证
-
-做到这四步，绝大多数 Gateway 启动失败都能在 10~15 分钟内恢复。
+[OpenClaw 排障文档](https://docs.openclaw.ai/gateway/troubleshooting)把网关连接与渠道探测分开。先确认重启计数稳定，再看网关能否响应，最后在获准的测试会话中确认消息送达。若只通过了前两项，记录为“网关可用，交付未验收”。具体例子见[服务、RPC 与送达的分层检查](/zh/blog/openclaw-systemd-service-crash-recovery-monitoring/)。不要把包含凭据或对话内容的整段日志贴到公开问题单。
