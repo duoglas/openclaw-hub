@@ -65,7 +65,11 @@ for (const [path,date] of articles) {
   check(issue?.slice(0,10)===date && issue===article?.datePublished, `article/schema date mismatch: ${path}`);
   const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
   check(canonical?.startsWith(origin+'/') && decodePath(canonical)===path, `canonical mismatch: ${path}`);
-  check(sitemap.has(path) && /<meta name="robots" content="index, follow"/.test(html), `index policy drift: ${path}`);
+  const hiddenByPolicy = flags.has(path);
+  check(hiddenByPolicy
+    ? (!sitemap.has(path) && /<meta name="robots" content="noindex, follow"/.test(html))
+    : (sitemap.has(path) && /<meta name="robots" content="index, follow"/.test(html)),
+    `index policy drift: ${path}`);
   const alternate = path.replace(/^\/(zh|en)\//, path.startsWith('/zh/') ? '/en/' : '/zh/');
   if (articles.has(alternate)) {
     const target = html.match(new RegExp(`<link rel="alternate" hreflang="${alternate.slice(1,3)}" href="([^"]+)"`))?.[1];

@@ -299,5 +299,6 @@ jobs:
             --exclude 'github\.com/duoglas/openclaw-hub/issues/new'
             --exclude 'clawhub.dev'
             --exclude 'shio.gov.cn' --exclude 'block.xyz' --exclude 'news.cn'
+            --exclude 'x2robot.com'
             './dist/**/*.html'
           fail: true
