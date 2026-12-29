@@ -2,6 +2,7 @@
 title: "OpenClaw 接入 Telegram：重复收到同一条更新，怎样验证只建一张工单？"
 description: "用本地 SQLite 模拟两个机器人与重复投递，验证工单去重、重启后的结果以及编号冲突。区分接收记录、建单结果和用户收到回复。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "telegram", "automation", "guide"]
 category: "tutorial"
 lang: "zh"

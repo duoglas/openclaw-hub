@@ -2,6 +2,7 @@
 title: "OpenClaw 2 月 16 日维护笔记：备用模型接手后，任务算成功了吗？"
 description: "将主模型超时、备用模型返回和任务验收分成三列。用四个虚拟工单比较请求成功率与业务完成率，并标出不应自动重试的情况。"
 pubDate: 2026-02-16
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

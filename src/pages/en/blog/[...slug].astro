@@ -37,7 +37,7 @@ export async function getStaticPaths() {
     }
 
     const relatedPosts = posts
-      .filter(candidate => candidate.id !== post.id)
+      .filter(candidate => candidate.id !== post.id && !candidate.data.noindex)
       .map((candidate) => {
         const overlap = candidate.data.tags.filter(tag => post.data.tags.includes(tag)).length;
         return {

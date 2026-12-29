@@ -2,6 +2,7 @@
 title: "Cloudflare Pages and Search Console: trace a missing article from production to the child sitemap"
 description: "Distinguish a successful preview from a public release, a processed sitemap and an indexed page. Run a local XML example that counts files and URLs separately."
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "cloudflare", "search-console", "seo", "guide"]
 category: "guide"
 lang: "en"

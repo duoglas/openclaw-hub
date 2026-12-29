@@ -2,6 +2,7 @@
 title: "OpenClaw 2 月 17 日维护笔记：长会话交接，怎样检查摘要有没有漏掉限制？"
 description: "用一条虚构的改期任务核对会话摘要。区分已确认事实、撤回的旧要求和仍需本人批准的动作，附可以直接使用的交接模板。"
 pubDate: 2026-02-17
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

@@ -2,6 +2,7 @@
 title: "OpenClaw 部署报价怎么算：把一次性交付和每月费用拆开"
 description: "用虚构的 Telegram 工单项目列出配置、测试、交接及值守费用，算出首月和首年总额，并检查包月工时有没有重复收费。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "部署", "定价", "服务"]
 category: "guide"
 lang: "zh"

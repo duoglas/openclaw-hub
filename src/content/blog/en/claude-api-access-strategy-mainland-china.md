@@ -2,6 +2,7 @@
 title: "Claude API eligibility for mainland China teams: what to check before integration"
 description: "Check user location, incorporation and control before choosing a provider. A fictional ticket workflow shows what can still be tested without sending a request."
 pubDate: 2026-02-10
+noindex: true
 tags: ["claude", "api", "mainland", "strategy"]
 category: "tutorial"
 lang: "en"

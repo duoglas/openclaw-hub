@@ -2,6 +2,7 @@
 title: "Telegram support automation: distinguish acknowledgments from resolved customer issues"
 description: "Reconcile seven messages against four fictional orders. Measure automated resolution, human handoff and open cases without counting a reopened request as a success."
 pubDate: 2026-02-10
+noindex: true
 tags: ["telegram", "ai", "automation", "business"]
 category: "guide"
 lang: "en"

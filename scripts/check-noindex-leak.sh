@@ -34,8 +34,21 @@ has_noindex_meta() {
   fi
 }
 
+# Articles whose frontmatter sets `noindex: true` are intentionally noindex; they are not leaks.
+intended_noindex="$(mktemp)"
+trap 'rm -f "$intended_noindex"' EXIT
+for md in src/content/blog/en/*.md src/content/blog/zh/*.md; do
+  if awk 'NR==1 && $0!="---"{exit 1} NR>1 && $0=="---"{exit 1} /^noindex:[[:space:]]*true[[:space:]]*$/{found=1; exit 0} END{exit !found}' "$md"; then
+    lang_dir="$(basename "$(dirname "$md")")"
+    echo "dist/${lang_dir}/blog/$(basename "$md" .md)/index.html"
+  fi
+done > "$intended_noindex"
+
 while IFS= read -r f; do
   [ -f "$f" ] || continue
+  if grep -Fxq "$f" "$intended_noindex"; then
+    continue
+  fi
 
   lang=""
   case "$f" in

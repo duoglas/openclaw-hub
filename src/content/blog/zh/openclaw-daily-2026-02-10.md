@@ -2,6 +2,7 @@
 title: "2 月 10 日 OpenClaw 巡检｜三分钟前的绿色状态，能证明现在正常吗？"
 description: "用一张虚构的巡检时间表区分最近报告和即时检查。为过期状态设置明确的未知分支，不把最后一次健康误当成持续在线。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

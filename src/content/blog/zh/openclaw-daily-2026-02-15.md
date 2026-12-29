@@ -2,6 +2,7 @@
 title: "OpenClaw 2 月 15 日维护笔记：怎样证明消息送到了正确的会话"
 description: "用两条带编号的虚构消息检查机器人回复是否送达目标会话。分开核对接收、生成和发送，避免把接口成功误判为用户已经收到。"
 pubDate: 2026-02-15
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

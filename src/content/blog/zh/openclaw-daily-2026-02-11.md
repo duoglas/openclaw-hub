@@ -2,6 +2,7 @@
 title: "2 月 11 日 OpenClaw 回退练习｜三个备用名称为什么可能只剩一条路？"
 description: "依据 OpenClaw 模型回退文档，把账户切换与模型切换分开。用一张虚构依赖表检查备用项是否共享配额和供应商，识别无法靠重试解决的问题。"
 pubDate: 2026-02-11
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

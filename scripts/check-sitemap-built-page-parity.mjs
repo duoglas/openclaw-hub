@@ -73,6 +73,8 @@ for (const builtFile of builtPages) {
   const relative = builtFile.slice(ROOT.length).replaceAll(path.sep, '/');
   if (/^(dist\/)?(en|zh)\/blog\/tag\//.test(relative.replace(/^\//, ""))) continue;
   const url = `${BASE}${encodeURI(relative.replace(/index\.html$/, ''))}`;
+  // Articles marked `noindex: true` in frontmatter are intentionally excluded from the sitemap.
+  if (/<meta[^>]+name=["']robots["'][^>]*content=["'][^"']*noindex/i.test(fs.readFileSync(builtFile, 'utf8'))) continue;
   if (!sitemapUrls.has(url)) failures.push(`built blog page missing from sitemap ${url}`);
 }
 

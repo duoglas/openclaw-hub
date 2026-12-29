@@ -2,6 +2,7 @@
 title: "OpenClaw 2 月 18 日维护笔记：排障求助时，哪些信息值得贴出来？"
 description: "用一份虚构的延迟故障写出可复核的求助说明。保留版本、测试条件和时间差，移除会话列表、真实地址与账号信息，再检查附件是否必要。"
 pubDate: 2026-02-18
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

@@ -2,6 +2,7 @@
 title: "2 月 12 日浏览器自动化｜列表刷新后，怎样避免打开错误的那一行？"
 description: "用一个虚构的只读订单列表练习页面重新定位。区分元素引用和稳定业务编号，演示重新排序、同名记录与空结果时应如何处理。"
 pubDate: 2026-02-12
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

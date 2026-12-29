@@ -2,6 +2,7 @@
 title: "OpenClaw and Telegram: test whether a repeated update creates a second ticket"
 description: "Run a local SQLite exercise with two fictional bots, repeated deliveries and a reopened database. Separate ticket uniqueness from confirmation that a reply reached the user."
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "telegram", "automation", "guide"]
 category: "tutorial"
 lang: "en"

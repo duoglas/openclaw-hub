@@ -2,6 +2,7 @@
 title: "中国大陆团队评估 Claude API：先查使用资格，再决定是否开发"
 description: "按 Anthropic 支持地区政策区分人员所在地、公司主体和模型渠道。用虚构采购案例判断什么时候应当停止接入，改做离线验收。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["claude", "api", "大陆", "策略"]
 category: "tutorial"
 lang: "zh"

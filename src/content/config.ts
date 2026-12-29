@@ -12,6 +12,7 @@ const blog = defineCollection({
     updatedDate: z.coerce.date().optional(),
     heroImage: z.string().optional(),
     tags: z.array(z.string()).default([]),
+    noindex: z.boolean().optional().default(false),
     category: z.enum(['guide', 'comparison', 'tutorial', 'news', 'review', 'analysis']).default('guide'),
     lang: z.enum(['en', 'zh']).default('en'),
     faq: z.array(z.object({

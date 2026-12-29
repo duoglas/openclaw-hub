@@ -2,6 +2,7 @@
 title: "Telegram 客服自动化：消息变少了，真的解决了更多问题吗？"
 description: "用四个虚构订单核算自动解决率、转人工比例和未结数量。处理重复咨询与重新打开的工单，避免把自动回复误报成业务成果。"
 pubDate: 2026-02-10
+noindex: true
 tags: ["telegram", "ai", "自动化", "业务"]
 category: "guide"
 lang: "zh"

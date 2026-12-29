@@ -18,8 +18,8 @@ function sectionRaw(markdown, lang) {
     ? /^(?:##\s+今日要闻(?:（5条）)?|\*\*(?:一、)?今日要闻(?:（5条）)?\*\*)\s*$/m
     : /^##\s+Top 5 Stories\s*$/m;
   const endPattern = lang === 'zh'
-    ? /^(?:##\s+(?:实战案例|今日结论)|\*\*(?:二、)?实战案例(?:（\d+个）)?\*\*)\s*$/m
-    : /^##\s+(?:Practical Cases|Today['’]s Bottom Line)\s*$/m;
+    ? /^(?:##\s+(?:实战案例|今日结论|证据矩阵)|\*\*(?:二、)?实战案例(?:（\d+个）)?\*\*)\s*$/m
+    : /^##\s+(?:Practical Cases|Today['’]s Bottom Line|Evidence Matrix)\s*$/m;
   const startMatch = startPattern.exec(markdown);
   if (!startMatch) return '';
   const contentStart = startMatch.index + startMatch[0].length;

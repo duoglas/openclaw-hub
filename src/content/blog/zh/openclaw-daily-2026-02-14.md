@@ -2,6 +2,7 @@
 title: "2 月 14 日运营练习｜两页点击率都提高，为什么全站反而下降？"
 description: "根据 Search Console 的点击率定义，复算两组虚构展示和点击数据。区分页面改善与流量构成变化，避免简单平均百分比或把缺失日填成零。"
 pubDate: 2026-02-14
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"

@@ -2,6 +2,7 @@
 title: "Pricing an OpenClaw deployment: separate setup, support allowances and usage charges"
 description: "Build a fictional Telegram ticketing quote from acceptance criteria. Compare first-month and first-year cost and avoid paying twice for included support hours."
 pubDate: 2026-02-10
+noindex: true
 tags: ["openclaw", "deployment", "pricing", "service"]
 category: "guide"
 lang: "en"

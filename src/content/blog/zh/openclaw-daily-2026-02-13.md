@@ -2,6 +2,7 @@
 title: "2 月 13 日权限练习｜在沙箱里运行，为什么仍要限制可用工具？"
 description: "以一个只读摘要任务为例，分清执行位置、工具许可和材料范围。用三个虚构输入判断什么时候应该生成摘要、保留未知或拒绝额外动作。"
 pubDate: 2026-02-13
+noindex: true
 tags: ["openclaw", "daily", "automation"]
 category: "guide"
 lang: "zh"
