@@ -1,4 +1,5 @@
 ---
+import pending from '../../../utils/pendingPublicationDates.json';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
 import { isDailySlug } from '../../../utils/contentSeries';
@@ -67,7 +68,7 @@ const breadcrumbSchema = {
           <h3 style="margin-top:0;">{post.data.title}</h3>
           <p style="color:#999; margin:0.3rem 0;">{post.data.description}</p>
           <p style="color:#64748b; font-size:0.82rem; margin:0.8rem 0 0;">
-            <time datetime={post.data.pubDate.toISOString()}>{published}</time>
+            <time datetime={post.data.pubDate.toISOString()}>{published}</time>{Object.hasOwn(pending, `/zh/blog/${slug}/`) && ' · 原标日期，首发时间待核实'}
             <span aria-hidden="true"> · </span>{categoryLabels[post.data.category]}
           </p>
         </div>

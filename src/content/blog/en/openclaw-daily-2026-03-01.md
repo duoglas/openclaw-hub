@@ -1,6 +1,6 @@
 ---
-title: "AI & Tech Daily Brief (2026-03-01)"
-description: "OpenAI financing rumors, legal pressure between AI labs, DeepSeek momentum, NVIDIA geopolitics, and Microsoft enterprise AI moves led the 2026-03-01 brief."
+title: "March 1 funding check: $110 billion raised and a $730 billion pre-money valuation"
+description: "Reconcile three announced investments, then test the denominator in a simplified ownership calculation. Funding, cash settlement and operating revenue are separate records."
 pubDate: 2026-03-01
 noindex: true
 tags: ["ai", "tech", "daily", "news"]
@@ -8,60 +8,14 @@ category: "news"
 lang: "en"
 ---
 
-《AI、科技日报》｜2026-03-01（07:30，Asia/Shanghai）
+[OpenAI’s February 27 announcement](https://openai.com/zh-Hans-CN/index/scaling-ai-for-everyone/) listed $30 billion from SoftBank, $30 billion from NVIDIA and $50 billion from Amazon. The figures sum to $110 billion. When comparing a Chinese report, remember that one billion equals ten units of one hundred million. A unit mismatch can make two accounts of the same round look tenfold apart.
 
-数据说明：本期因 `web_search/web_fetch` 连续失败，已降级为**Google News RSS 多源搜索摘要**；无法直接访问原文核验处已标注 **“待确认”**。
+## Which valuation belongs in the denominator?
 
----
+The company described a $730 billion pre-money valuation. Suppose, for illustration, that all the announced capital is new money invested on identical terms with no other adjustments. The simplified post-money figure is $840 billion. New money divided by that figure is approximately 13.1%. Dividing by the pre-money valuation instead gives about 15.1% and answers a different question.
 
-**今日要闻（5条）**
+This is not an ownership table. Actual rights and closing terms matter, and the announcement anticipated possible additional investors. Keep the disclosure date next to the amount.
 
-1) **OpenAI 被曝完成 1100 亿美元融资，估值约 7300 亿美元（待确认）**
-- 发生了什么：多家中文科技/财经媒体（如动点科技、21财经、新浪财经）集中报道该融资消息。
-- 为什么重要：如果属实，这是AI行业里程碑级融资，会直接抬高大模型行业的资本门槛。
-- 可能影响：算力、数据中心、AI应用赛道估值可能再抬升；中小模型公司融资压力加大。
+## Leave two fields blank
 
-2) **美国法官驳回 xAI 指控 OpenAI 窃取商业机密诉讼（待确认）**
-- 发生了什么：中文媒体转引称相关诉讼被驳回。
-- 为什么重要：头部AI公司竞争正从“产品战”延伸到“法律战”，司法结果会影响行业合规边界。
-- 可能影响：短期利好 OpenAI 业务推进；行业更重视训练数据、人才流动和商业秘密管理。
-
-3) **DeepSeek V4“将发布”相关消息升温，伴随国产算力优先传闻（待确认）**
-- 发生了什么：多篇报道提到 DeepSeek 新模型进展，并出现“优先适配国产芯片”等说法。
-- 为什么重要：中国大模型竞争从“参数规模”转向“生态适配+部署成本+推理效率”。
-- 可能影响：国产算力生态（框架、工具链、云服务）有望获得更多真实落地机会。
-
-4) **NVIDIA 相关舆论聚焦“中国AI竞争力提升”与芯片出口限制博弈（待确认）**
-- 发生了什么：多来源报道涉及 NVIDIA 对中国AI能力评价、以及高端芯片对华限制动态。
-- 为什么重要：AI产业上游（芯片）仍是全球博弈核心变量。
-- 可能影响：企业会继续做“多芯片路线”与“软硬件解耦”；国产替代进程可能被进一步催化。
-
-5) **微软AI相关两条线：职业结构冲击研究 + 政府/企业级AI云合作扩展（部分待确认）**
-- 发生了什么：有报道提到微软研究“最易受AI冲击职业”，另有澳大利亚与微软5年AI云合作消息。
-- 为什么重要：一个反映劳动力市场变化，一个反映政企采购进入长期合同阶段。
-- 可能影响：企业培训、岗位重构、AI治理需求将同步增长，ToB AI订单更偏长期化。
-
----
-
-**实战案例（2个）**
-
-**案例A：政企长期合同驱动AI落地（澳大利亚×微软，待确认）**
-- 发生了什么：报道称签订5年合约推进AI与云技术应用。
-- 为什么重要：说明AI采购从“试点项目”走向“多年期基础设施投入”。
-- 你可借鉴：做AI项目时，优先设计“可持续预算+合规+可审计”三件套，而不是只做Demo。
-
-**案例B：国内团队推进智能体推理框架（DeepSeek相关+高校合作，待确认）**
-- 发生了什么：报道提到联合高校发布智能体推理框架（DualPath）并关联新模型进展。
-- 为什么重要：智能体从“会聊天”走向“可执行流程”，对企业效率影响更直接。
-- 你可借鉴：先挑1个高频流程（客服分流/文档审阅/数据汇总）做小闭环，再扩到多Agent协作。
-
----
-
-**今日结论**
-
-- **最值得关注**：OpenAI超大额融资传闻与全球算力竞争升级（若后续被权威信源证实，将重塑行业节奏）。
-- **给普通用户建议**：别追概念，优先用“省时间”的AI工具（搜索总结、写作改稿、表格处理）；每周固定复盘1次效率提升。
-- **明日跟踪点**：
-1) OpenAI融资是否出现官方/权威媒体确认；
-2) DeepSeek V4发布时间与技术细节是否有正式公告；
-3) 美方对AI芯片出口限制是否有新政策文本。
+The arithmetic cannot establish an actual cash settlement date or operating revenue. Treating capital raised as customer revenue would distort every margin or growth calculation built on that column.

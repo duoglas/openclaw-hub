@@ -1,6 +1,6 @@
 ---
-title: "OpenClaw AI & Tech Daily (2026-02-15)"
-description: "Channel reliability notes for OpenClaw covering status checks, upgrade drift, and openclaw telegram getupdates conflict 409 recovery steps."
+title: "OpenClaw maintenance, February 15: did the reply reach the right conversation?"
+description: "Send two disposable test messages and match each reference to its destination. A successful send does not establish correct delivery."
 pubDate: 2026-02-15
 noindex: true
 tags: ["openclaw", "daily", "automation"]
@@ -8,137 +8,27 @@ category: "guide"
 lang: "en"
 ---
 
-## Today's OpenClaw Focus
+A bot sent two responses to two requests. How many people got the right reply? Counting send operations cannot answer that question. A destination check can.
 
-### 1) Keep channel reliability high
-- Verify channel status with OpenClaw status
+## Test the mapping with harmless messages
 
-Overview
-┌─────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item            │ Value                                                                                             │
-├─────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Dashboard       │ http://127.0.0.1:18789/                                                                           │
-│ OS              │ linux 6.14.0-37-generic (x64) · node 25.5.0                                                       │
-│ Tailscale       │ off                                                                                               │
-│ Channel         │ dev (main)                                                                                        │
-│ Git             │ main · @ dec68597                                                                                 │
-│ Update          │ available · git main · ↔ origin/main · behind 68 · npm latest 2026.2.13 · deps ok                 │
-│ Gateway         │ local · ws://127.0.0.1:18789 (local loopback) · reachable 31ms · auth token · duoglas-VMware-     │
-│                 │ Virtual-Platform (192.168.136.128) app unknown linux 6.14.0-37-generic                            │
-│ Gateway service │ systemd installed · enabled · running (pid 3165745, state active)                                 │
-│ Node service    │ systemd not installed                                                                             │
-│ Agents          │ 1 · no bootstraps · sessions 8 · default main active just now                                     │
-│ Memory          │ 0 files · 0 chunks · dirty · sources memory · plugin memory-core · vector ready · fts ready ·     │
-│                 │ cache on (0)                                                                                      │
-│ Probes          │ enabled                                                                                           │
-│ Events          │ none                                                                                              │
-│ Heartbeat       │ 1h (main)                                                                                         │
-│ Last heartbeat  │ ok-token · 5m ago ago · telegram · account default                                                │
-│ Sessions        │ 8 active · default claude-opus-4-6 (200k ctx) · ~/.openclaw/agents/main/sessions/sessions.json    │
-└─────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
+Use two authorized test conversations and a different, disposable reference in each. Ask the assistant to echo only the reference. Choose fresh values for each run so that an old reply cannot pass the check. The following observations are invented for this exercise.
 
-Security audit
-Summary: 0 critical · 2 warn · 1 info
-  WARN Reverse proxy headers are not trusted
-    gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client c…
-    Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-  WARN Extension plugin tools may be reachable under permissive tool policy
-    Enabled extension plugins: qqbot, wecom. Permissive tool policy contexts: - default
-    Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-Full report: openclaw security audit
-Deep probe: openclaw security audit --deep
+| Request | Expected destination | Observed destination |
+|---|---|---|
+| Echo A17 in room A | A | A |
+| Echo B24 in room B | B | A |
 
-Channels
-┌──────────┬─────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────┐
-│ Channel  │ Enabled │ State  │ Detail                                                                                │
-├──────────┼─────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────┤
-│ Telegram │ ON      │ OK     │ token config (8594…p4NU · len 46) · accounts 1/1                                      │
-│ Slack    │ ON      │ OK     │ tokens ok (bot config, app config) (bot xoxb…AziC · len 59, app xapp…b857 · len 98)   │
-│          │         │        │ · accounts 1/1                                                                        │
-│ QQ Bot   │ ON      │ OK     │ configured                                                                            │
-│ WeCom    │ ON      │ OK     │ configured                                                                            │
-└──────────┴─────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────┘
+The output count is two. Only one pair of reference and destination is correct. A sender that counted replies alone would miss both the missing message in B and the unexpected message in A.
 
-Sessions
-┌───────────────────────────────────────────────────────────┬────────┬──────────┬─────────────────┬───────────────────┐
-│ Key                                                       │ Kind   │ Age      │ Model           │ Tokens            │
-├───────────────────────────────────────────────────────────┼────────┼──────────┼─────────────────┼───────────────────┤
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:main                                           │ direct │ 5m ago   │ claude-opus-4-6 │ 46k/200k (23%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 200k/200k (100%)  │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 200k/200k (100%)  │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ 24h ago  │ claude-opus-4-6 │ 120k/200k (60%)   │
-│ agent:main:subagent:63fd7e14-61…                          │ direct │ 5d ago   │ gpt-5.3-codex   │ 6.1k/272k (2%)    │
-│ agent:main:wecom:group:wr071dya…                          │ group  │ 10d ago  │ MiniMax-M2.1    │ 13k/200k (7%)     │
-└───────────────────────────────────────────────────────────┴────────┴──────────┴─────────────────┴───────────────────┘
+## Find the first point of disagreement
 
-Health
-┌──────────┬───────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item     │ Status    │ Detail                                                                                       │
-├──────────┼───────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Gateway  │ reachable │ 3873ms                                                                                       │
-│ Telegram │ OK        │ ok (@djclawd_bot:default:2846ms)                                                             │
-│ Slack    │ OK        │ ok (default:default:1026ms)                                                                  │
-│ QQ Bot   │ OK        │ configured                                                                                   │
-│ WeCom    │ OK        │ ok (default:default:ok)                                                                      │
-└──────────┴───────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+Start with the inbound event for B24. If there is no receipt, check whether the integration received the event before investigating the generated answer. If processing produced B24 but the outgoing target was already A, examine how the conversation or thread was selected. A default target can be valid for a scheduled broadcast and wrong for an interactive reply.
 
-FAQ: https://docs.openclaw.ai/faq
-Troubleshooting: https://docs.openclaw.ai/troubleshooting
+If the recorded target was B, compare the platform receipt with the expected thread. A message in the parent conversation may still be missing from the thread where the user is waiting. If the destination cannot be inspected, mark delivery unverified rather than inferring it from an accepted request.
 
-Update available (git behind 68). Run: openclaw update
+## Verify the repair without replaying a real task
 
-Next steps:
-  Need to share?      openclaw status --all
-  Need to debug live? openclaw logs --follow
-  Need to test channels? openclaw status --deep.
+Use two new references. Confirm both the expected arrival and the absence of a stray copy in the other test room. Do not use customer messages to reproduce routing issues. If a real message went to the wrong audience, stop sending business content and follow the responsible team’s incident procedure.
 
-### 2) Use model fallbacks by provider
-- Avoid same-provider consecutive fallbacks during rate limits.
-
-### 3) Keep context healthy
-- Prefer short-turn prompts and periodic compaction.
-
-### 4) Security quick check
-- Run OpenClaw security audit
-Summary: 2 critical · 3 warn · 1 info
-Run deeper: openclaw security audit --deep
-
-CRITICAL
-plugins.code_safety Plugin "qqbot" contains dangerous code patterns
-  Found 1 critical issue(s) in 47 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (bin/qqbot-cli.js:109)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-plugins.code_safety Plugin "wecom-app" contains dangerous code patterns
-  Found 2 critical issue(s) in 2 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (dist/index.js:5668)
-  - [env-harvesting] Environment variable access combined with network send — possible credential harvesting (dist/index.js:4205)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-
-WARN
-gateway.trusted_proxies_missing Reverse proxy headers are not trusted
-  gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client checks cannot be spoofed.
-  Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-plugins.tools_reachable_permissive_policy Extension plugin tools may be reachable under permissive tool policy
-  Enabled extension plugins: qqbot, wecom.
-Permissive tool policy contexts:
-- default
-  Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-plugins.code_safety Plugin "wecom" contains suspicious code patterns
-  Found 2 warning(s) in 47 scanned file(s):
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/monitor.ts:377)
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/outbound.ts:141)
-  Fix: Review the flagged code to ensure it is intentional and safe.
-
-INFO
-summary.attack_surface Attack surface summary
-  groups: open=0, allowlist=3
-tools.elevated: enabled
-hooks.webhooks: disabled
-hooks.internal: disabled
-browser control: enabled weekly.
-
----
-
-More guides at OpenClaw Hub.
+Retain only the minimum evidence needed to correlate the test. A full terminal report is unnecessary. For a related exercise in distinguishing recorded responses from verified work, see [reconciling task receipts](/en/blog/ai-agent-monitoring-what-we-track-how-we-alert/).

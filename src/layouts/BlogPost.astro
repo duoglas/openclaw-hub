@@ -1,4 +1,5 @@
 ---
+import pending from '../utils/pendingPublicationDates.json';
 import BaseLayout from './BaseLayout.astro';
 import ArticleFeedback from '../components/ArticleFeedback.astro';
 import Giscus from '../components/Giscus.astro';
@@ -48,7 +49,12 @@ const pillarLinks = isZh
     ];
 
 const normalizedSlug = `/${lang}/blog/${slug || ''}/`;
-const contextualGuideLinks = pillarLinks.filter((item) => item.href !== normalizedSlug);
+const nextTask = slug === 'ai-agent-monitoring-what-we-track-how-we-alert'
+  ? `/${lang}/blog/cutting-ai-costs-67-percent-optimization-journey/` : null;
+const recommendations = relatedPosts.filter(item => item.href !== nextTask);
+const contextualGuideLinks = !isDailyPost && slug?.startsWith('openclaw-')
+  ? pillarLinks.filter(item => item.href !== normalizedSlug && !recommendations.some(r => r.href === item.href)) : [];
+const dateOptions = { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' } as const;
 
 // Build alternate URL
 const otherLang = isZh ? 'en' : 'zh';
@@ -122,8 +128,9 @@ const faqSchema = faq.length > 0 ? {
   <article class="card">
     <h1>{title}</h1>
     <div class="meta">
-      <time datetime={pubDate.toISOString()}>{pubDate.toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' })}</time>
-      {updatedDate && <span> · {isZh ? '更新于' : 'Updated'} <time datetime={updatedDate.toISOString()}>{updatedDate.toLocaleDateString(dateLocale, { year: 'numeric', month: 'long', day: 'numeric' })}</time></span>}
+      <time datetime={pubDate.toISOString()}>{pubDate.toLocaleDateString(dateLocale, dateOptions)}</time>
+      {Object.hasOwn(pending, normalizedSlug) && (isZh ? ' · 原标日期，首发时间待核实' : ' · Original listing date; first publication unverified')}
+      {updatedDate && <span> · {isZh ? '更新于' : 'Updated'} <time datetime={updatedDate.toISOString()}>{updatedDate.toLocaleDateString(dateLocale, dateOptions)}</time></span>}
     </div>
     {visibleTags.length > 0 && (
       <div class="tags" aria-label={isZh ? '文章标签' : 'Article tags'}>
@@ -131,7 +138,21 @@ const faqSchema = faq.length > 0 ? {
         {hiddenTagCount > 0 && <span class="tag tag--more">+{hiddenTagCount}</span>}
       </div>
     )}
+    {slug === 'ai-daily-2026-12-05' && (
+      <aside class="edition-note">
+        <strong>{isZh ? '采购判断 · 2026-12-24 补充' : 'Procurement note · December 24, 2026'}</strong>
+        <p>{isZh
+          ? '日期更正：原文末尾把 12 月 1 日误称为补录日，那是报道日期；本期于 12 月 5 日补录。黄仁勋否认知情，不等于已证实没有转运。证词不代表新许可。下单前请核对具体型号、适用许可和监管机构的正式结论。'
+          : 'Date correction: December 1 refers to the report, not the backfill. This edition was added on December 5. Huang denied knowledge of diversion; that does not independently establish that no diversion occurred. Testimony is not a new license. Before ordering, check the exact model, the applicable license and the regulator’s formal decision.'}</p>
+      </aside>
+    )}
     <slot />
+    {nextTask && (
+      <aside class="next-task">
+        <strong>{isZh ? '下一步：核算成本' : 'Next: check the cost'}</strong>
+        <a href={nextTask}>{isZh ? '把超时重试算进去，每个成功任务花了多少钱？' : 'What does each successful task cost after timeouts and retries?'}</a>
+      </aside>
+    )}
 
     {faq.length > 0 && (
       <section class="faq-section card" style="margin-top:1.5rem;">
@@ -166,23 +187,12 @@ const faqSchema = faq.length > 0 ? {
       </div>
     )}
 
-    {isDailyPost && (
-      <section class="related-posts card" style="margin-top:1rem;">
-        <h3 style="margin:0 0 8px;">{isZh ? '延伸阅读（OpenClaw 专题）' : 'Deep Dives on OpenClaw'}</h3>
-        <ul style="margin:0; padding-left:1.2rem;">
-          {pillarLinks.map((item) => (
-            <li style="margin:0.4rem 0;"><a href={item.href}>{item.title}</a></li>
-          ))}
-        </ul>
-      </section>
-    )}
-
-    {relatedPosts.length > 0 && (
+    {recommendations.length > 0 && (
       <section class="related-posts card" data-growth-surface="related-posts" style="margin-top:1rem;">
         <GrowthEvent name="blog_related_posts_render" lang={lang} href={normalizedSlug} label={slug} />
         <h3 style="margin:0 0 8px;">{isZh ? '相关文章' : 'Related Posts'}</h3>
         <ul style="margin:0; padding-left:1.2rem;">
-          {relatedPosts.map((item) => (
+          {recommendations.map((item) => (
             <li style="margin:0.4rem 0;"><a href={item.href} data-growth-link="related-post">{item.title}</a></li>
           ))}
         </ul>
@@ -193,6 +203,11 @@ const faqSchema = faq.length > 0 ? {
     <Giscus lang={lang} />
   </article>
 </BaseLayout>
+<style>
+  .next-task, .edition-note { margin:1.25rem 0; padding:1rem; background:#eff8f6; color:#173933; border-left:4px solid #087669; overflow-wrap:anywhere; }
+  .next-task a { display:block; color:#07574f; padding:.65rem 0; text-decoration:underline; }
+  .edition-note p { margin:.5rem 0 0; color:inherit; }
+</style>
 
 <style>
   .meta {

@@ -1,304 +1,65 @@
 ---
-title: "OpenClaw systemd Service: Auto-Start, Crash Recovery & Health Monitoring (2026)"
-description: "Set up OpenClaw as a bulletproof systemd service with auto-restart on crash, boot-time startup, health checks, and log rotation. Includes exact commands and config files you can copy-paste."
+title: "OpenClaw under systemd: check the unit, the RPC and the final reply"
+description: "Diagnose an active OpenClaw service that is not replying. Identify the correct systemd manager, check gateway RPC and verify message delivery before restarting."
 pubDate: 2026-02-23
 tags: ["openclaw", "systemd", "deployment", "monitoring", "vps", "guide"]
+author: "Kuoo Team"
 category: "guide"
-lang: "en"
+lang: en
 ---
 
-# OpenClaw systemd Service: Auto-Start, Crash Recovery & Health Monitoring
+If systemd reports `active` while a bot stays silent, creating another service can make the problem harder to diagnose. First find the instance that owns the channel. Then check whether its gateway answers a request and whether a message reaches the intended conversation.
 
-You've deployed OpenClaw on a VPS — great. But what happens when the process crashes at 3 AM? Or when the server reboots after a kernel update? If you're still running OpenClaw in a `tmux` session, this guide is for you.
+These checks assume Linux with systemd. They do not install a unit, change boot settings or stop a process. The CLI options were checked against OpenClaw 2026.10.10 help, not a live incident.
 
-We'll set up OpenClaw as a proper **systemd service** with automatic restart, boot-time startup, health monitoring, and log management. Total setup time: ~10 minutes.
+## Identify the service manager
 
-## Prerequisites
-
-- A Linux VPS (Ubuntu 22.04/24.04, Debian 12, or similar) — [Vultr](https://www.vultr.com/?ref=7566454) and [DigitalOcean](https://m.do.co/c/0090e7c2aec0) both work great for this
-- OpenClaw already installed and working manually
-- Root or sudo access
-
-## Step 1: Create the systemd Service File
+Run these as the account that installed the service. The first command asks the user manager; the second asks the system manager.
 
 ```bash
-sudo nano /etc/systemd/system/openclaw.service
+systemctl --user list-units --type=service --all 'openclaw*'
+systemctl list-units --type=service --all 'openclaw*'
 ```
 
-Paste this config (adjust `User` and paths to match your setup):
+This lists loaded services matching a naming pattern. A custom name, a container or an interactive process may be absent. A user bus error tells you about the session used for the check, not necessarily the health of the bot. If both managers list a gateway, identify their owners and purposes before touching either.
 
-```ini
-[Unit]
-Description=OpenClaw AI Agent Gateway
-After=network-online.target
-Wants=network-online.target
-
-[Service]
-Type=simple
-User=your-username
-Group=your-username
-WorkingDirectory=/home/your-username
-ExecStart=/usr/local/bin/openclaw gateway start --foreground
-Restart=always
-RestartSec=5
-StartLimitIntervalSec=300
-StartLimitBurst=10
-
-# Environment
-Environment=NODE_ENV=production
-Environment=HOME=/home/your-username
-
-# Security hardening
-NoNewPrivileges=true
-ProtectSystem=strict
-ReadWritePaths=/home/your-username
-
-# Resource limits
-MemoryMax=2G
-TasksMax=100
-
-# Logging
-StandardOutput=journal
-StandardError=journal
-SyslogIdentifier=openclaw
-
-[Install]
-WantedBy=multi-user.target
-```
-
-### Key Settings Explained
-
-| Setting | What It Does |
-|---------|-------------|
-| `Restart=always` | Restart no matter how it exits (crash, OOM, signal) |
-| `RestartSec=5` | Wait 5 seconds before restarting (prevents CPU spin) |
-| `StartLimitBurst=10` | Allow up to 10 restarts within 5 minutes |
-| `MemoryMax=2G` | Kill the process if it exceeds 2 GB RAM (prevents OOM killing other services) |
-| `After=network-online.target` | Don't start until network is ready (critical for API connections) |
-
-## Step 2: Enable and Start
+For a confirmed user unit, replace the example name below. For a system unit, omit `--user`.
 
 ```bash
-# Reload systemd to pick up the new service
-sudo systemctl daemon-reload
-
-# Enable auto-start on boot
-sudo systemctl enable openclaw
-
-# Start the service now
-sudo systemctl start openclaw
-
-# Check it's running
-sudo systemctl status openclaw
+unit='openclaw-gateway.service'
+systemctl --user show "$unit" -p ActiveState -p SubState -p MainPID -p NRestarts -p Result
+systemctl --user is-enabled "$unit"
 ```
 
-You should see `Active: active (running)`. If not, check the logs:
+Record two samples of the restart count and their timestamps. A growing count calls for investigating repeated exits. A nonzero snapshot alone does not show an ongoing loop. Enabled and active are also different states: enabling a service is not proof that it is running now. See the [systemctl manual](https://man7.org/linux/man-pages/man1/systemctl.1.html).
+
+## Test a request rather than a process ID
+
+A successful `kill -0` checks process existence and permission to signal it. It sends no signal and asks the application to do no work. The [Linux kill(2) manual](https://man7.org/linux/man-pages/man2/kill.2.html) describes that distinction. A hung application can still pass the check. Do not send a termination signal as a health probe.
+
+Inspect the CLI installed on the machine:
 
 ```bash
-journalctl -u openclaw -n 50 --no-pager
+openclaw gateway status --help
 ```
 
-## Step 3: Common Management Commands
+If it supports the following options and its configured target is the instance you identified, request a bounded gateway check:
 
 ```bash
-# Stop the service
-sudo systemctl stop openclaw
-
-# Restart (e.g., after config changes)
-sudo systemctl restart openclaw
-
-# View live logs (like tail -f)
-journalctl -u openclaw -f
-
-# View logs from last hour
-journalctl -u openclaw --since "1 hour ago"
-
-# View logs from last boot
-journalctl -u openclaw -b
-
-# Check if auto-start is enabled
-systemctl is-enabled openclaw
+openclaw gateway status --require-rpc --timeout 5000
 ```
 
-## Step 4: Health Check Script
+On the version above, the timeout is in milliseconds. `--require-rpc` makes an RPC failure produce a nonzero exit status. `--no-probe` skips RPC and cannot establish the same result. A failed check can reflect the wrong target, missing authorization or a connection problem; it does not diagnose a deadlock. Consult the [gateway CLI reference](https://docs.openclaw.ai/cli/gateway) for your release. Keep credentials out of diagnostic excerpts.
 
-Create a simple health check that alerts you if OpenClaw is down:
+## Locate the last confirmed event
 
-```bash
-nano ~/openclaw-health-check.sh
-```
+In an authorized test conversation, send a harmless message with a unique reference. Follow it through the chain below. If you cannot correlate events, record the gap rather than replaying an action that might have side effects.
 
-```bash
-#!/bin/bash
-# OpenClaw Health Check
-# Add to crontab: */5 * * * * /home/your-username/openclaw-health-check.sh
+| Last observation | Question to answer next |
+|---|---|
+| Unit active, RPC failed | Was the probe directed at the right gateway with the right permissions? |
+| RPC successful, no inbound message | Did the channel deliver the event to this instance? |
+| Inbound event recorded, no response generated | Did queueing, model processing or a downstream operation time out? |
+| Outbound operation accepted, no visible reply | Which conversation received it, and what does the provider receipt say? |
 
-SERVICE="openclaw"
-LOG_FILE="/home/your-username/openclaw-health.log"
-
-if ! systemctl is-active --quiet "$SERVICE"; then
-    TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-    echo "[$TIMESTAMP] OpenClaw is DOWN — systemd should auto-restart" >> "$LOG_FILE"
-    
-    # Optional: send alert via curl to your webhook
-    # curl -s -X POST "https://your-webhook-url" \
-    #   -H "Content-Type: application/json" \
-    #   -d "{\"text\": \"⚠️ OpenClaw service is down on $(hostname). Auto-restart triggered.\"}"
-fi
-```
-
-```bash
-chmod +x ~/openclaw-health-check.sh
-
-# Add to crontab (runs every 5 minutes)
-(crontab -l 2>/dev/null; echo "*/5 * * * * /home/your-username/openclaw-health-check.sh") | crontab -
-```
-
-## Step 5: Log Rotation
-
-Prevent logs from eating all your disk space:
-
-```bash
-sudo nano /etc/logrotate.d/openclaw
-```
-
-```
-/var/log/journal/*openclaw* {
-    daily
-    rotate 7
-    compress
-    missingok
-    notifempty
-}
-```
-
-Or limit journal size globally:
-
-```bash
-sudo journalctl --vacuum-size=500M
-```
-
-To make the limit permanent:
-
-```bash
-sudo nano /etc/systemd/journald.conf
-# Add or uncomment:
-# SystemMaxUse=500M
-sudo systemctl restart systemd-journald
-```
-
-## Step 6: Automatic Updates (Optional)
-
-If you want OpenClaw to auto-update on a schedule:
-
-```bash
-nano ~/openclaw-update.sh
-```
-
-```bash
-#!/bin/bash
-# Weekly OpenClaw update
-LOG="/home/your-username/openclaw-update.log"
-TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
-
-echo "[$TIMESTAMP] Starting update..." >> "$LOG"
-
-# Update OpenClaw
-npm update -g openclaw 2>&1 >> "$LOG"
-
-# Restart service to pick up new version
-sudo systemctl restart openclaw
-
-echo "[$TIMESTAMP] Update complete" >> "$LOG"
-```
-
-```bash
-chmod +x ~/openclaw-update.sh
-
-# Run weekly on Sunday at 4 AM
-(crontab -l 2>/dev/null; echo "0 4 * * 0 /home/your-username/openclaw-update.sh") | crontab -
-```
-
-## Troubleshooting
-
-### Service fails to start immediately
-
-```bash
-# Check the exact error
-journalctl -u openclaw -n 30 --no-pager
-
-# Common issues:
-# - Wrong User/Group in service file
-# - Wrong path in ExecStart
-# - Port already in use (another OpenClaw instance running)
-```
-
-If the port is in use:
-
-```bash
-# Find what's using the port
-sudo lsof -i :3000
-# Kill it
-sudo kill -9 <PID>
-# Then restart
-sudo systemctl restart openclaw
-```
-
-### Service keeps restarting (crash loop)
-
-```bash
-# Check restart count
-systemctl show openclaw --property=NRestarts
-
-# If hitting StartLimitBurst, reset the counter
-sudo systemctl reset-failed openclaw
-sudo systemctl start openclaw
-```
-
-### Service started but gateway not responding
-
-```bash
-# Verify the gateway is actually listening
-openclaw gateway status
-
-# Check if the foreground flag is needed for your version
-openclaw gateway start --help
-```
-
-### Permission errors
-
-```bash
-# Ensure the user owns the workspace
-sudo chown -R your-username:your-username /home/your-username/.openclaw
-```
-
-## Recommended VPS Providers
-
-For a reliable 24/7 OpenClaw deployment, you need a VPS with good uptime and network connectivity:
-
-- **[Vultr](https://www.vultr.com/?ref=7566454)** — From $6/mo, fast SSD, 17 global locations. Great for latency-sensitive setups.
-- **[DigitalOcean](https://m.do.co/c/0090e7c2aec0)** — From $6/mo, excellent monitoring dashboard, easy snapshots for backup.
-- **[Tencent Cloud](https://curl.qcloud.com/1PS2iJEg)** — Best choice if you're in mainland China or need low-latency Asia coverage. Competitive pricing on lightweight instances.
-
-A 1 vCPU / 1 GB RAM instance handles a single-user OpenClaw deployment comfortably. Upgrade to 2 GB if you plan to run multiple agents or heavy browser automation.
-
-## Summary
-
-| What | How |
-|------|-----|
-| Start on boot | `systemctl enable openclaw` |
-| Auto-restart on crash | `Restart=always` in service file |
-| View logs | `journalctl -u openclaw -f` |
-| Health monitoring | Cron script + optional webhook |
-| Log rotation | journald size limit |
-
-Your OpenClaw agent now survives crashes, reboots, and updates automatically. No more babysitting `tmux` sessions.
-
----
-
-*Need help deploying OpenClaw from scratch? Check our [VPS Deployment Guide](/blog/openclaw-vps-deployment-complete-guide) for the full walkthrough.*
-
-
-## Related Reading
-
-- [Silent Message Loss / Replay Troubleshooting (2026)](/en/blog/openclaw-delivery-reliability-silent-loss-replay-fix-2026/)
+After a repair, repeat the same checks against the same unit. A stable process and a successful RPC support a gateway recovery claim. A visible test reply in the intended conversation supports the separate claim that delivery works. Neither test guarantees recovery after the next boot; verify that during a planned maintenance window.

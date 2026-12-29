@@ -47,7 +47,7 @@ export async function getStaticPaths() {
           pubDate: candidate.data.pubDate.valueOf(),
         };
       })
-      .filter(item => item.overlap > 0)
+      .filter(item => item.overlap > 0 && item.href !== prevDaily?.href && item.href !== nextDaily?.href && !post.body.includes(item.href))
       .sort((a, b) => (b.overlap - a.overlap) || (b.pubDate - a.pubDate))
       .slice(0, 3)
       .map(({ title, href }) => ({ title, href }));

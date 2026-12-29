@@ -1,246 +1,64 @@
 ---
-title: "Code Review Automation: 6 Months of AI-Assisted Reviews"
-description: "We automated code review with AI for 6 months. Here's what it caught, what it missed, and whether it replaced human reviewers."
+title: "Did AI review catch anything new? Count issues, not comments"
+description: "Use a five-issue example to separate duplicate comments, confirmed findings and missed cases. Compare an independent review with a review assisted by AI."
 pubDate: 2026-12-31
-tags: ["code-review", "ai-tools", "real-data", "automation", "production", "2026"]
+tags: ["code-review", "ai-tools", "automation", "production", "2026"]
 author: "Kuoo Team"
 category: "review"
-lang: "en"
+lang: en
 ---
 
-## The Experiment
+A bot leaves six comments on a pull request. The reviewer fixes two lines. How many problems did the bot catch that the reviewer would otherwise have missed?
 
-We automated code review with AI for 6 months. The question: can AI replace human code review?
+The comment count cannot answer that. Start with a list of distinct issues and a rule for matching comments to them. The previous six-month totals on this page disagreed with the itemized table. This example replaces those figures with a synthetic exercise, not a claim about a production team.
 
-Short answer: No. But it can augment it.
+## Decide what you are comparing
 
-## The Setup
+For an independent comparison, give the reviewer and the tool the same frozen change, requirements and test results. Hide each side's notes until both finish. If the reviewer has already seen the bot's suggestions, measure the combined workflow instead. You can still time it, but you cannot tell what the reviewer would have spotted unaided.
 
-**Tool**: Claude Code with custom review prompt
-**Scope**: All pull requests (30-50 per week)
-**Process**: AI reviews first, then human reviewers
-**Duration**: 6 months (July-December 2026)
+Ask a separate adjudicator to check disputed findings against the requirements. Count two comments as one issue if the same underlying correction resolves both. Keep a record of rejected suggestions and unresolved cases rather than deleting them.
 
-**The prompt**:
+## Try a small review ledger
+
+Imagine a reporting change with five known acceptance failures. Assign IDs before scoring. A later test run can reveal a miss by both reviewers; without that independent reference you cannot count the last row.
+
+| ID | Expected behavior | Bot found | Reviewer found |
+|---|---|---|---|
+| A | Include the final day of the month | Yes | Yes |
+| B | Show an empty state when there are no rows | Yes | No |
+| C | Preserve leading zeros in exported IDs | Yes | Yes |
+| D | Keep the user's chosen sort order | No | Yes |
+| E | Use the account time zone for midnight | No | No |
+
+The bot mentioned A three times, B once and C once. Its sixth comment was a rejected formatting suggestion. Only the five confirmed mentions enter the issue sets below. Save as `review_counts.py` and run `python3 review_counts.py`.
+
+```python
+known = set('ABCDE')
+mentions = ['A', 'A', 'A', 'B', 'C']
+bot = set(mentions)
+human = set('ACD')
+assert (bot | human) <= known
+parts = [bot & human, bot - human, human - bot, known - (bot | human)]
+assert sum(map(len, parts)) == len(known)
+for label, ids in zip(['both', 'bot only', 'human only', 'neither'], parts):
+    print(label, ''.join(sorted(ids)) or '-')
+print('combined', len(bot | human), 'of', len(known))
 ```
-Review this PR for:
-1. Security vulnerabilities (injection, auth, data exposure)
-2. Logic errors (bugs, edge cases, race conditions)
-3. Performance issues (N+1 queries, memory leaks)
-4. Best practices (naming, structure, documentation)
 
-Format: List issues by severity (Critical/High/Medium/Low).
-For each issue: file, line, problem, suggested fix.
+```text
+both AC
+bot only B
+human only D
+neither E
+combined 4 of 5
 ```
 
-## What AI Caught
+The bot added one confirmed finding to the independent review. Repeating its comment about A ten more times would not change that. Remove B from the bot's list: combined coverage falls to three, and B joins E in the missed group. That is a useful check on your spreadsheet or script.
 
-### Critical Issues (12 total)
+## Measure the cost of reading the comments
 
-| Issue | Type | Caught By | Human Reviewer Found? |
-|-------|------|-----------|----------------------|
-| SQL injection in user search | Security | AI + Human | Yes |
-| Auth bypass in admin endpoint | Security | AI only | No |
-| Race condition in payment processing | Logic | AI + Human | Yes |
-| Memory leak in image processor | Performance | AI only | No |
-| XSS in comment rendering | Security | AI + Human | Yes |
-| Null pointer in user deletion | Logic | AI only | No |
-| Privilege escalation in API | Security | AI + Human | Yes |
-| Infinite loop in data migration | Logic | AI only | No |
-| Sensitive data in logs | Security | AI only | No |
-| Deadlock in database transactions | Performance | AI + Human | Yes |
-| Unvalidated file upload | Security | AI only | No |
-| Incorrect date handling | Logic | AI + Human | Yes |
+Record active reading time, time spent dismissing invalid suggestions and verification time. Keep elapsed time from opening the pull request to approval in a separate column. An overnight wait can disappear without saving anyone eight hours of work.
 
-**AI caught 12 critical issues. Human reviewers caught 8 of them (67%). AI found 4 that humans missed.**
+For a pilot, report additional confirmed issues by severity, the number of suggestions dismissed, and reviewer minutes per change. If no extra issue is found, report that explicitly instead of dividing minutes by zero. A sample with a known answer key can measure misses; ordinary production comments alone cannot establish how many defects escaped.
 
-### High Priority Issues (47 total)
-
-| Category | AI Found | Human Found | Both | AI Only | Human Only |
-|----------|----------|-------------|------|---------|------------|
-| Logic errors | 18 | 14 | 11 | 7 | 3 |
-| Security | 12 | 9 | 7 | 5 | 2 |
-| Performance | 9 | 7 | 5 | 4 | 2 |
-| Best practices | 8 | 6 | 4 | 4 | 2 |
-| **Total** | **47** | **36** | **27** | **20** | **9** |
-
-**AI found 47 high-priority issues. Humans found 36. Overlap: 27. AI-only: 20. Human-only: 9.**
-
-### Medium/Low Priority Issues (189 total)
-
-AI found 189 medium/low issues. Humans found 142. Overlap: 98. AI-only: 91. Human-only: 44.
-
-**AI is better at finding minor issues** (style, naming, documentation) because it doesn't get bored.
-
-## What AI Missed
-
-### Context-Dependent Issues
-
-AI missed issues that required understanding business context:
-
-1. **Pricing logic error**: AI didn't know the discount rules, so it couldn't catch the incorrect calculation.
-2. **Compliance violation**: AI didn't know about GDPR requirements for data retention.
-3. **User experience issue**: AI couldn't evaluate whether the UI flow made sense to users.
-
-**Lesson**: AI is good at technical review, bad at business logic review.
-
-### Architectural Issues
-
-AI missed issues that required understanding system design:
-
-1. **Tight coupling**: AI didn't recognize that two modules were too dependent.
-2. **Scalability bottleneck**: AI didn't know the expected load patterns.
-3. **Maintainability concern**: AI couldn't evaluate long-term maintenance burden.
-
-**Lesson**: AI is good at code-level review, bad at architecture-level review.
-
-### Cross-File Issues
-
-AI missed issues that spanned multiple files:
-
-1. **API contract mismatch**: AI reviewed each file independently, missed the contract violation.
-2. **Database schema inconsistency**: AI didn't check if the schema matched the code.
-3. **Configuration drift**: AI didn't compare config across environments.
-
-**Lesson**: AI needs full context. Single-file review misses cross-file issues.
-
-## The Process
-
-### Before AI Review (Traditional)
-
-1. Developer opens PR
-2. Human reviewer assigned
-3. Reviewer reads code (15-45 minutes)
-4. Reviewer leaves comments
-5. Developer responds
-6. Reviewer approves or requests changes
-
-**Average time to review**: 2.3 hours
-**Average time to merge**: 1.8 days
-
-### After AI Review (Augmented)
-
-1. Developer opens PR
-2. AI reviews automatically (2-5 minutes)
-3. AI posts comments
-4. Human reviewer reads code + AI comments (10-20 minutes)
-5. Reviewer leaves additional comments
-6. Developer responds
-7. Reviewer approves or requests changes
-
-**Average time to review**: 45 minutes
-**Average time to merge**: 0.9 days
-
-**Time savings**: ~67% faster review, 50% faster merge.
-
-## The Quality Impact
-
-### Bug Escape Rate
-
-**Before AI review**: 12% of PRs had bugs that escaped to production.
-**After AI review**: 4% of PRs had bugs that escaped to production.
-
-**Improvement**: 67% reduction in escaped bugs.
-
-### Code Quality Score
-
-We use a code quality metric (cyclomatic complexity + code coverage + linting errors):
-
-**Before AI review**: Average score 7.2/10
-**After AI review**: Average score 8.4/10
-
-**Improvement**: 17% better code quality.
-
-### Developer Satisfaction
-
-Surveyed developers: "Do AI review comments help or hinder?"
-
-| Response | Percentage |
-|----------|------------|
-| Helpful | 68% |
-| Neutral | 22% |
-| Hindering | 10% |
-
-**Most common complaint**: "AI comments are too verbose. I want human judgment, not a list of every possible issue."
-
-**Most common praise**: "AI catches things I miss. It's like having a second reviewer who never gets tired."
-
-## The Cost
-
-### AI Review Costs
-
-- **API costs**: $0.15 per PR average
-- **Monthly cost**: ~$60/month (400 PRs/month)
-- **Infrastructure**: $0 (uses existing Claude Code setup)
-
-### Human Reviewer Time
-
-- **Before**: 2.3 hours per PR × $75/hour = $172.50 per PR
-- **After**: 0.75 hours per PR × $75/hour = $56.25 per PR
-- **Savings**: $116.25 per PR
-
-**ROI**: $116.25 saved per PR, minus $0.15 AI cost = $116.10 net savings per PR.
-
-For 400 PRs/month: $46,440/month saved.
-
-## What We Learned
-
-### 1. AI Doesn't Replace Human Review
-
-AI catches technical issues. Humans catch business logic, architecture, and UX issues. You need both.
-
-### 2. AI Reduces Review Time
-
-AI review cuts review time by about 67%. Human reviewers spend less time reading code because AI already flagged issues.
-
-### 3. AI Catches More Bugs
-
-AI review reduces escaped bugs by 67%. More bugs are caught before production.
-
-### 4. AI Comments Can Be Verbose
-
-Some developers find AI comments overwhelming. Solution: configure AI to only report critical/high issues, skip medium/low.
-
-### 5. AI Needs Full Context
-
-AI review works best when it has access to the full PR (all files, not just diffs). Single-file review misses cross-file issues.
-
-### 6. Human Reviewers Adapt
-
-Initially, human reviewers trusted AI too much. After 2 months, they learned to verify AI comments and add their own insights.
-
-## The Recommended Process
-
-Based on 6 months of data, here's the process we recommend:
-
-1. **Developer opens PR**
-2. **AI reviews automatically** (post comments within 5 minutes)
-3. **Human reviewer reads code** (focus on business logic, architecture, UX)
-4. **Human reviewer reads AI comments** (verify critical/high issues)
-5. **Human reviewer adds comments** (context-dependent issues, suggestions)
-6. **Developer responds to all comments**
-7. **Human reviewer approves or requests changes**
-
-**Key**: AI reviews first, human reviews second. Don't skip human review.
-
-## The Bottom Line
-
-AI code review is not a replacement for human review. It's an augmentation.
-
-**What AI does well**:
-- Catch technical bugs (security, logic, performance)
-- Review consistently (never gets tired or bored)
-- Find minor issues (style, naming, documentation)
-- Speed up review process (about 67% faster)
-
-**What AI does poorly**:
-- Understand business context
-- Evaluate architecture
-- Assess user experience
-- Provide judgment (lists issues, doesn't prioritize)
-
-**The verdict**: Use AI for code review, but keep human reviewers. The combination is better than either alone.
-
----
-
-*Code review data from actual usage, July-December 2026. Bug escape rate from production incident tracking. Developer satisfaction from survey (n=47). Cost data from actual API usage.*
+Before automating a merge decision, inspect cases like D and E. A reviewer supplied a requirement the bot missed, and a test supplied one both missed. A clean comment thread is not evidence that the change meets every requirement.

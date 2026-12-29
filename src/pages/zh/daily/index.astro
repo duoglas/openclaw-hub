@@ -4,6 +4,8 @@ import GrowthEvent from '../../../components/GrowthEvent.astro';
 import { getCollection } from 'astro:content';
 import { isDailySlug } from '../../../utils/contentSeries';
 
+import { isBackfill } from '../../../utils/briefing';
+
 const siteUrl = 'https://kuoo.uk';
 const posts = (await getCollection('blog'))
   .filter(p => p.data.lang === 'zh')
@@ -15,7 +17,7 @@ const olderPosts = posts.slice(1);
 const getSlug = (post) => post.id.replace(/^zh\//, '').replace(/\.md$/, '');
 const latestSlug = latestPost ? getSlug(latestPost) : '';
 const latestHref = latestSlug ? `/zh/blog/${latestSlug}/` : '/zh/daily/rss.xml';
-const latestDate = latestPost?.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' });
+const latestDate = latestPost?.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
 const itemListSchema = {
   '@context': 'https://schema.org',
   '@type': 'ItemList',
@@ -35,20 +37,20 @@ const itemListSchema = {
   }),
 };
 ---
-<BaseLayout title="AI 科技日报 · 每日精选" description="每天精选 3–5 条 AI 领域重要动态：产品发布、融资并购、政策法规。来源可查，分析有据，中英双语发布。支持 RSS 订阅。" lang="zh">
+<BaseLayout title="AI 科技简报与历史归档" description="按期号查阅中英双语 AI 科技简报。标明历史补录，附来源和适用范围。不定期更新，可通过 RSS 订阅。" lang="zh">
   <script type="application/ld+json" set:html={JSON.stringify(itemListSchema)} />
 
   <h1>📰 AI / 科技日报</h1>
-  <p style="margin:0.6rem 0 1rem; color:var(--text-muted);">先读最新日报，再按日期连续阅读历史内容。</p>
+  <p style="margin:0.6rem 0 1rem; color:var(--text-muted);">按期号排列，不定期更新。历史补录中的价格、许可与服务状态以原报道时间为准。</p>
 
   {latestPost && (
     <section class="card daily-index-hero" aria-label="最新 AI 科技日报">
-      <div class="daily-index-hero__meta">最新日报 · {latestDate}</div>
+      <div class="daily-index-hero__meta">最近一期 · {latestDate}{isBackfill(latestPost.body) && ' · 历史补录'}</div>
       <h2 style="margin:0 0 0.5rem; border:0; padding:0;">{latestPost.data.title}</h2>
       <p style="margin:0 0 1rem; color:var(--text-muted);">{latestPost.data.description}</p>
       <div class="daily-index-hero__actions">
-        <a class="daily-index-hero__btn" href={latestHref} data-daily-index-growth="latest" data-lang="zh">打开最新日报 →</a>
-        <a class="daily-index-hero__link" href="/zh/daily/rss.xml" data-daily-index-growth="rss" data-lang="zh">订阅每日 AI / 科技日报 →</a>
+        <a class="daily-index-hero__btn" href={latestHref} data-daily-index-growth="latest" data-lang="zh">阅读这期简报 →</a>
+        <a class="daily-index-hero__link" href="/zh/daily/rss.xml" data-daily-index-growth="rss" data-lang="zh">有更新时通过 RSS 接收 →</a>
       </div>
     </section>
   )}
@@ -62,7 +64,7 @@ const itemListSchema = {
           <h3 style="margin:0 0 6px;">{post.data.title}</h3>
           <p style="margin:0 0 6px; color:#999;">{post.data.description}</p>
           <div style="font-size:0.85rem; color:#666;">
-            {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric' })}
+            {post.data.pubDate.toLocaleDateString('zh-CN', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' })}{isBackfill(post.body) && ' · 历史补录'}
           </div>
         </div>
       </a>

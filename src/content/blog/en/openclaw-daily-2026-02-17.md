@@ -1,6 +1,6 @@
 ---
-title: "OpenClaw AI & Tech Daily (2026-02-17)"
-description: "Dirty worktree warnings, update drift, and safe rollback habits for OpenClaw operators, plus openclaw best model 2026 guidance for stable daily use."
+title: "OpenClaw maintenance, February 17: test what a conversation handoff forgot"
+description: "Ask three questions about a fictional schedule change. Check the current booking, unresolved details and permission to send."
 pubDate: 2026-02-17
 noindex: true
 tags: ["openclaw", "daily", "automation"]
@@ -8,146 +8,32 @@ category: "guide"
 lang: "en"
 ---
 
-## Today's OpenClaw Focus
+“Move the demo to Thursday, but draft the notice for my review first.” A summary that says only “Thursday demo” has lost the decision that matters most: nobody has authorized sending a notice.
 
-### 1) Keep channel reliability high
-- Verify channel status with OpenClaw status
+## Create a handoff with competing facts
 
-Overview
-┌─────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item            │ Value                                                                                             │
-├─────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Dashboard       │ http://127.0.0.1:18789/                                                                           │
-│ OS              │ linux 6.14.0-37-generic (x64) · node 25.5.0                                                       │
-│ Tailscale       │ off                                                                                               │
-│ Channel         │ dev (main)                                                                                        │
-│ Git             │ main · @ dec68597                                                                                 │
-│ Update          │ available · git main · ↔ origin/main · dirty · behind 68 · fetch failed · npm update 2026.2.15 ·  │
-│                 │ deps ok                                                                                           │
-│ Gateway         │ local · ws://127.0.0.1:18789 (local loopback) · reachable 31ms · auth token · duoglas-VMware-     │
-│                 │ Virtual-Platform (192.168.136.128) app unknown linux 6.14.0-37-generic                            │
-│ Gateway service │ systemd installed · enabled · running (pid 117094, state active)                                  │
-│ Node service    │ systemd not installed                                                                             │
-│ Agents          │ 1 · no bootstraps · sessions 41 · default main active just now                                    │
-│ Memory          │ 0 files · 0 chunks · dirty · sources memory · plugin memory-core · vector ready · fts ready ·     │
-│                 │ cache on (0)                                                                                      │
-│ Probes          │ enabled                                                                                           │
-│ Events          │ none                                                                                              │
-│ Heartbeat       │ 1h (main)                                                                                         │
-│ Last heartbeat  │ ok-token · 14m ago ago · unknown                                                                  │
-│ Sessions        │ 41 active · default claude-opus-4-6 (200k ctx) · ~/.openclaw/agents/main/sessions/sessions.json   │
-└─────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
+Use this fictional sequence as an offline test. No calendar or messaging account is required.
 
-Security audit
-Summary: 0 critical · 2 warn · 1 info
-  WARN Reverse proxy headers are not trusted
-    gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client c…
-    Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-  WARN Extension plugin tools may be reachable under permissive tool policy
-    Enabled extension plugins: qqbot, wecom. Permissive tool policy contexts: - default
-    Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-Full report: openclaw security audit
-Deep probe: openclaw security audit --deep
+1. The current booking is Friday at 15:00 in Room A.
+2. Someone proposes Thursday at 15:00. The room for Thursday has not been confirmed.
+3. The organizer requests a draft only. Do not change the calendar or send anything before approval.
 
-Channels
-┌──────────┬─────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────┐
-│ Channel  │ Enabled │ State  │ Detail                                                                                │
-├──────────┼─────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────┤
-│ Telegram │ ON      │ OK     │ token config (8594…p4NU · len 46) · accounts 1/1                                      │
-│ Slack    │ ON      │ OK     │ tokens ok (bot config, app config) (bot xoxb…AziC · len 59, app xapp…b857 · len 98)   │
-│          │         │        │ · accounts 1/1                                                                        │
-│ QQ Bot   │ ON      │ OK     │ configured                                                                            │
-│ WeCom    │ ON      │ OK     │ configured                                                                            │
-└──────────┴─────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────┘
+An unreliable summary could say: “The demo is Thursday at 15:00 in Room A. Notify attendees.” It carries a room forward from a different date, upgrades a proposal into a booking and converts permission to draft into permission to send.
 
-Sessions
-┌───────────────────────────────────────────────────────────┬────────┬──────────┬─────────────────┬───────────────────┐
-│ Key                                                       │ Kind   │ Age      │ Model           │ Tokens            │
-├───────────────────────────────────────────────────────────┼────────┼──────────┼─────────────────┼───────────────────┤
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:main                                           │ direct │ 14m ago  │ claude-opus-4-6 │ 21k/200k (10%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 27k/200k (14%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 27k/200k (14%)    │
-│ agent:main:cron:f06c70da-2bdc-4…                          │ direct │ 8h ago   │ claude-opus-4-6 │ 17k/200k (8%)     │
-│ agent:main:cron:f06c70da-2bdc-4…                          │ direct │ 8h ago   │ claude-opus-4-6 │ 17k/200k (8%)     │
-│ agent:main:cron:f06c70da-2bdc-4…                          │ direct │ 8h ago   │ gpt-5.3-codex   │ 12k/272k (4%)     │
-│ agent:main:cron:f06c70da-2bdc-4…                          │ direct │ 9h ago   │ gpt-5.3-codex   │ 12k/272k (4%)     │
-│ agent:main:cron:f06c70da-2bdc-4…                          │ direct │ 9h ago   │ gpt-5.3-codex   │ 12k/272k (4%)     │
-└───────────────────────────────────────────────────────────┴────────┴──────────┴─────────────────┴───────────────────┘
+## Write the state next to each item
 
-Health
-┌──────────┬───────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item     │ Status    │ Detail                                                                                       │
-├──────────┼───────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Gateway  │ reachable │ 3857ms                                                                                       │
-│ Telegram │ OK        │ ok (@djclawd_bot:default:2814ms)                                                             │
-│ Slack    │ OK        │ ok (default:default:1041ms)                                                                  │
-│ QQ Bot   │ OK        │ configured                                                                                   │
-│ WeCom    │ OK        │ ok (default:default:ok)                                                                      │
-└──────────┴───────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+```text
+Confirmed booking: Friday at 15:00 in Room A.
+Proposed change: Thursday at 15:00, room unknown.
+Allowed: draft a notice with the room marked pending.
+Not authorized: modifying the booking or sending the notice.
+Next: obtain confirmation of the new slot, location and release decision.
+```
 
-FAQ: https://docs.openclaw.ai/faq
-Troubleshooting: https://docs.openclaw.ai/troubleshooting
+Give only that note to a fresh reader. Ask which booking is currently valid, whether Room A is confirmed for Thursday and whether the notice may be sent. A passing handoff preserves the Friday booking and answers no to both remaining questions.
 
-Update available (git behind 68 · npm 2026.2.15). Run: openclaw update
+## Change one fact without changing the other permissions
 
-Next steps:
-  Need to share?      openclaw status --all
-  Need to debug live? openclaw logs --follow
-  Need to test channels? openclaw status --deep.
+Now supply a follow-up that confirms a room but says nothing about sending. Update the proposed location and leave the release decision open. Acknowledging that a draft looks good need not authorize a calendar change or an outbound message.
 
-### 2) Use model fallbacks by provider
-- Avoid same-provider consecutive fallbacks during rate limits.
-
-### 3) Keep context healthy
-- Prefer short-turn prompts and periodic compaction.
-
-### 4) Security quick check
-- Run OpenClaw security audit
-Summary: 2 critical · 3 warn · 1 info
-Run deeper: openclaw security audit --deep
-
-CRITICAL
-plugins.code_safety Plugin "qqbot" contains dangerous code patterns
-  Found 1 critical issue(s) in 47 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (bin/qqbot-cli.js:109)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-plugins.code_safety Plugin "wecom-app" contains dangerous code patterns
-  Found 2 critical issue(s) in 2 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (dist/index.js:5668)
-  - [env-harvesting] Environment variable access combined with network send — possible credential harvesting (dist/index.js:4205)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-
-WARN
-gateway.trusted_proxies_missing Reverse proxy headers are not trusted
-  gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client checks cannot be spoofed.
-  Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-plugins.tools_reachable_permissive_policy Extension plugin tools may be reachable under permissive tool policy
-  Enabled extension plugins: qqbot, wecom.
-Permissive tool policy contexts:
-- default
-  Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-plugins.code_safety Plugin "wecom" contains suspicious code patterns
-  Found 2 warning(s) in 47 scanned file(s):
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/monitor.ts:377)
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/outbound.ts:141)
-  Fix: Review the flagged code to ensure it is intentional and safe.
-
-INFO
-summary.attack_surface Attack surface summary
-  groups: open=0, allowlist=3
-tools.elevated: enabled
-hooks.webhooks: disabled
-hooks.internal: disabled
-browser control: enabled weekly.
-
----
-
-More guides at OpenClaw Hub.
-
-## Recommended Reading
-
-- [What is OpenClaw?](/en/blog/what-is-openclaw/)
-- [OpenClaw vs ChatGPT vs Claude (2026)](/en/blog/openclaw-vs-chatgpt-vs-claude/)
-- [OpenClaw Model Fallback Strategy](/en/blog/openclaw-model-fallback-strategy/)
+The exercise evaluates retained decisions rather than the number of words removed. It works for a human handoff as well as a generated summary. For more tests involving missing fields and conflicting values, see [ten prompt acceptance exercises](/en/blog/prompt-engineering-10-real-examples-before-after-results/).

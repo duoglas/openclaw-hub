@@ -1,271 +1,85 @@
 ---
-title: "Cutting AI Costs 67%: The Optimization Journey"
-description: "How we reduced AI agent costs from $4,200 to $1,400 per month. Every optimization, with real before/after numbers."
+title: "When an AI cache cuts the bill but raises the cost per successful task"
+description: "Calculate how many cache hits cover your monthly fees, then test whether retries and fewer verified completions erase the savings. Includes a Python calculator."
 pubDate: 2026-12-31
-tags: ["cost-optimization", "ai-agent", "real-data", "case-study", "production", "2026"]
+tags: ["cost-optimization", "ai-agent", "case-study", "production"]
 author: "Kuoo Team"
+lang: en
 ---
 
-## The Problem
+A team is deciding whether to keep a response cache. The model bill fell from $100 to $70. The cache itself costs $26. Would you renew it for a $4 saving?
 
-Our AI agent costs hit $4,200/month. For a startup, that's significant. We needed to cut costs without sacrificing quality.
+Before answering, ask how many jobs actually got done. In the worked example below, the cheaper system costs more per successful task. All prices and outcomes are illustrative, not vendor quotes or production measurements. The percentage in the legacy URL is not a savings target.
 
-Here's exactly what we did, with real before/after numbers.
+## Calculate the value of a hit
 
-## Starting Point
+Assume 10,000 tasks per month. Without caching, each task makes one model call costing $0.01. With caching, every task incurs a $0.0002 lookup. A hit reuses a complete answer and avoids the call. A miss requires one call. Hosting the cache adds $24 a month. Other costs stay the same.
 
-**Before optimization**:
-- 10,000 requests/month
-- $4,200/month total cost
-- $0.42 per request average
-- Model: GPT-4 for everything
-- No caching
-- No request batching
+| Monthly charge | No cache | 3,000 hits |
+|---|---:|---:|
+| Model calls | $100 | $70 |
+| Cache hosting | $0 | $24 |
+| Lookups, including misses | $0 | $2 |
+| Total | $100 | $96 |
 
-**Breakdown**:
-- API costs: $3,800 (90%)
-- Infrastructure: $400 (10%)
+The lookup bill is based on 10,000 attempts, not 3,000 hits. To recover the $26 overhead you need to avoid 2,600 one-cent calls. At **26% hits you break even**. Saving money requires more than that.
 
-## Optimization 1: Caching (Week 1-2)
+Volume matters even at an unchanged hit rate. With only 2,000 tasks next month, the most you can avoid is $20 in model charges. No hit rate will cover the $24 fixed fee.
 
-**What we did**: Added Redis cache for common queries. Cache TTL: 1 hour.
+## Set a second threshold for completed work
 
-**Implementation**:
+Suppose the same evaluation set yields 9,200 verified successes without caching and 8,500 with caching. These counts are deliberately chosen to expose a failure mode. They do not establish that caching caused a drop in quality.
+
+| Measure | No cache | With cache |
+|---|---:|---:|
+| Spend per original task | 1.000¢ | 0.960¢ |
+| Spend per verified success | 1.087¢ | 1.129¢ |
+
+The monthly bill falls by 4%, but cost per verified success rises by about 3.91%, using unrounded values. At $96 the cached system needs at least `9,200 × 96 / 100 = 8,832` successes to match the old unit cost. That still leaves 368 fewer completed jobs. Decide separately how much quality loss, if any, is acceptable.
+
+## Run the calculator
+
+Save this as `cache_cost.py` and run `python3 cache_cost.py`. Prices are in dollars. Use `extra` for additional paid calls made only by the cached system, such as a fallback when a cached answer fails validation. The baseline assumes exactly one paid call per task.
+
 ```python
-# Before: every request hits the API
-response = call_llm(prompt)
+from decimal import Decimal as D, ROUND_CEILING
 
-# After: check cache first
-cached = redis.get(cache_key(prompt))
-if cached:
-    return cached
-response = call_llm(prompt)
-redis.setex(cache_key(prompt), 3600, response)
+def compare(n, hits, before, after, extra=0, *,
+            call='0.01', fixed='24', lookup='0.0002'):
+    if not all(type(v) is int for v in (n, hits, before, after, extra)):
+        raise ValueError('counts must be integers')
+    if n <= 0 or extra < 0 or not all(0 <= v <= n for v in (hits, before, after)):
+        raise ValueError('invalid counts')
+    c, f, q = map(D, (call, fixed, lookup))
+    if not all(v.is_finite() for v in (c, f, q)) or c <= 0 or min(f, q) < 0:
+        raise ValueError('invalid prices')
+    base = n * c
+    cached = (n - hits + extra) * c + f + n * q
+    needed = int(((f + n * q) / c).to_integral_value(rounding=ROUND_CEILING)) + extra
+    def cents(cost, successes):
+        return f'{100 * cost / successes:.3f}' if successes else 'undefined'
+    return (f'{base:.2f}', f'{cached:.2f}', needed,
+            cents(base, before), cents(cached, after))
+
+print(compare(10000, 3000, 9200, 8500))
+print(compare(10000, 3000, 9200, 8500, extra=400))
 ```
 
-**Results**:
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| Cache hit rate | 0% | 34% | +34% |
-| API calls | 10,000 | 6,600 | -34% |
-| API cost | $3,800 | $2,508 | -34% |
-| Response time | 2.1s | 0.3s (cached) | -86% |
+The first two values are monthly dollars before and after caching. The third is the minimum hit count to avoid increasing total spend, rounded up to a whole hit. If it exceeds the number of tasks, break-even is impossible. The last two values are cents per verified success, or `undefined` if there were no successes.
 
-**Cost impact**: -$1,292/month
-**Quality impact**: None (cache only for identical queries)
-
-**Lesson**: Caching is the lowest-hanging fruit. If users ask similar questions, cache them.
-
-## Optimization 2: Model Routing (Week 3-4)
-
-**What we did**: Route simple tasks to cheaper models. Complex tasks stay on GPT-4.
-
-**Routing logic**:
-```python
-if task_type in ["simple_qa", "greeting", "formatting"]:
-    model = "gpt-3.5-turbo"  # $0.002/1K tokens
-elif task_type in ["code_review", "analysis", "generation"]:
-    model = "gpt-4"  # $0.03/1K tokens
+```text
+('100.00', '96.00', 2600, '1.087', '1.129')
+('100.00', '100.00', 3000, '1.087', '1.176')
 ```
 
-**Results**:
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| GPT-4 requests | 6,600 | 2,100 | -68% |
-| GPT-3.5 requests | 0 | 4,500 | +4,500 |
-| API cost | $2,508 | $1,750 | -30% |
-| Quality score | 4.3/5 | 4.2/5 | -2% |
+In the second run, 400 extra calls consume the entire $4 saving. They belong on the bill but not in the count of original tasks. Increasing both counts would make retries look like new demand.
 
-**Cost impact**: -$758/month
-**Quality impact**: Minimal (2% drop, within noise)
+## What to measure before renewing
 
-**Lesson**: Not every task needs GPT-4. Route simple tasks to cheaper models.
+**Check which requests hit.** If short, cheap questions repeat and expensive document requests rarely do, the average price across all traffic overstates the value of a hit. Replay a permitted sample of public questions with caching disabled. Price the input and output tokens for the subset that would have hit, then compare that avoided cost with the cache bill.
 
-## Optimization 3: Request Batching (Week 5-6)
+**Check what the provider calls a cache.** A discounted prompt prefix still requires generation. Count only the discount on eligible input tokens, not the price of an entire answer. This calculator assumes full-response reuse.
 
-**What we did**: Batch similar requests together. Send 10 requests in one API call instead of 10 separate calls.
+**Check where stale answers go.** Start with public, versioned material. Invalidate entries when the source changes. Do not reuse account-specific results across customers just because their questions match. Track rejected hits and the paid calls they trigger.
 
-**Implementation**:
-```python
-# Before: 10 separate API calls
-for request in requests:
-    response = call_llm(request.prompt)
-
-# After: 1 batched API call
-batch_prompt = combine_prompts(requests)
-responses = call_llm_batch(batch_prompt)
-```
-
-**Results**:
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| API calls | 6,600 | 2,100 | -68% |
-| Tokens per call | 800 | 4,200 | +425% |
-| API cost | $1,750 | $1,470 | -16% |
-| Response time | 0.8s | 1.2s | +50% |
-
-**Cost impact**: -$280/month
-**Quality impact**: None
-**Trade-off**: 50% slower response time
-
-**Lesson**: Batching saves money but increases latency. Use for non-interactive tasks.
-
-## Optimization 4: Local Model for Simple Tasks (Week 7-8)
-
-**What we did**: Run a local model (Qwen3.8-27B) for the simplest tasks. Only escalate to API when needed.
-
-**Implementation**:
-```python
-if task_complexity == "low":
-    response = local_model.generate(prompt)  # Free (existing hardware)
-elif task_complexity == "medium":
-    response = gpt_3_5.generate(prompt)  # Cheap
-else:
-    response = gpt_4.generate(prompt)  # Expensive
-```
-
-**Results**:
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| Local model requests | 0 | 700 | +700 |
-| API requests | 2,100 | 1,400 | -33% |
-| API cost | $1,470 | $1,275 | -13% |
-| Local model cost | $0 | $0 | - |
-
-**Cost impact**: -$195/month
-**Quality impact**: None (local model handles simple tasks fine)
-
-**Lesson**: If you have hardware, use it. Local models are free after purchase.
-
-## Optimization 5: Prompt Compression (Week 9-10)
-
-**What we did**: Compress prompts by removing redundancy. Average prompt length: 800 → 600 tokens.
-
-**Before**:
-```
-You are a helpful AI assistant. Please review the following code
-and provide detailed feedback on any issues you find. Focus on
-security, performance, and best practices. Thank you for your help!
-```
-(67 tokens)
-
-**After**:
-```
-Review code for security, performance, best practices.
-```
-(12 tokens)
-
-**Results**:
-| Metric | Before | After | Change |
-|--------|--------|-------|--------|
-| Avg prompt length | 800 tokens | 600 tokens | -25% |
-| Tokens per request | 1,200 | 1,000 | -17% |
-| API cost | $1,275 | $1,100 | -14% |
-| Quality score | 4.2/5 | 4.1/5 | -2% |
-
-**Cost impact**: -$175/month
-**Quality impact**: Minimal (2% drop)
-
-**Lesson**: Shorter prompts are cheaper and just as good. Remove pleasantries and redundancy.
-
-## The Final Numbers
-
-**After all optimizations**:
-- 10,000 requests/month
-- $1,400/month total cost
-- $0.14 per request average
-- 67% cost reduction
-
-**Breakdown**:
-- API costs: $1,100 (79%)
-- Infrastructure: $300 (21%)
-
-**Cost by optimization**:
-| Optimization | Savings | Remaining |
-|--------------|---------|------------|
-| Caching | $1,292 | $2,908 |
-| Model routing | $758 | $2,150 |
-| Request batching | $280 | $1,870 |
-| Local model | $195 | $1,675 |
-| Prompt compression | $175 | $1,500 |
-| Infrastructure trim | $100 | $1,400 |
-
-Each number was measured after the previous optimization landed, so the chain reflects sequential savings rather than a theoretical maximum. The optimizations do interact: caching and batching both reduce API calls, and routing plus the local model both shrink expensive-model usage. That overlap is why the total lands at $1,400 instead of the sum of what each would save in isolation.
-
-## What Didn't Work
-
-### Attempt 1: Aggressive Caching
-
-**What we tried**: Cache everything, TTL 24 hours.
-
-**Result**: Cache hit rate went to 52%, but quality dropped 15%. Users were getting stale responses.
-
-**Fix**: Reduced TTL to 1 hour. Cache hit rate dropped to 34%, but quality stayed stable.
-
-**Lesson**: Don't cache too aggressively. Stale responses hurt quality.
-
-### Attempt 2: Smaller Models for Everything
-
-**What we tried**: Route everything to GPT-3.5, no GPT-4.
-
-**Result**: Quality dropped 23%. Users complained about wrong answers.
-
-**Fix**: Keep GPT-4 for complex tasks. Route only simple tasks to GPT-3.5.
-
-**Lesson**: Don't sacrifice quality for cost. Find the balance.
-
-### Attempt 3: Unlimited Batching
-
-**What we tried**: Batch everything, no limit on batch size.
-
-**Result**: Response time went to 8 seconds. Users abandoned the agent.
-
-**Fix**: Limit batch size to 10 requests. Cap response time at 2 seconds.
-
-**Lesson**: Batching has limits. Don't sacrifice responsiveness for cost.
-
-## The Optimization Checklist
-
-If you're optimizing AI costs, check these:
-
-### Infrastructure
-- [ ] Caching implemented (Redis or similar)
-- [ ] Request batching configured
-- [ ] Local models deployed (if you have hardware)
-- [ ] Auto-scaling set up
-
-### Model Selection
-- [ ] Model routing configured (cheap vs expensive)
-- [ ] Local model handles simple tasks
-- [ ] GPT-4 reserved for complex tasks
-- [ ] Temperature optimized per task type
-
-### Prompts
-- [ ] Prompts compressed (no redundancy)
-- [ ] Pleasantries removed
-- [ ] Examples included (worth the tokens)
-- [ ] Constraints explicit
-
-### Monitoring
-- [ ] Cost per request tracked
-- [ ] Cache hit rate monitored
-- [ ] Model usage breakdown tracked
-- [ ] Budget alerts configured
-
-## The Bottom Line
-
-AI costs can be reduced 60-80% without sacrificing quality. The key optimizations:
-
-1. **Caching** (30-40% savings)
-2. **Model routing** (40-50% savings)
-3. **Request batching** (20-30% savings)
-4. **Local models** (20-30% savings)
-5. **Prompt compression** (20-30% savings)
-
-These optimizations compound, but they also interact. Measure each one independently, then combine carefully.
-
-The goal isn't to spend $0. The goal is to spend wisely. Quality matters. Users matter. But so does your budget.
-
----
-
-*Cost data from actual invoices, June-December 2026. Optimizations implemented incrementally over 10 weeks. Results may vary based on workload patterns and model choices.*
+**Check the denominator.** Use the same acceptance rule and observation window on both sides. The [ticket reconciliation exercise](/en/blog/ai-agent-monitoring-what-we-track-how-we-alert/) shows why a timeout can conceal a successful write and an acknowledgement can conceal a missing one. If observation coverage differs substantially, reconcile the missing outcomes before comparing the two costs.

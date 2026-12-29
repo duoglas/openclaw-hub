@@ -8,6 +8,11 @@ const zh = lang === 'zh';
   <p class="eyebrow">KUOO / {zh ? '工具 · 模型 · 工程实践' : 'TOOLS · MODELS · ENGINEERING'}</p>
   <h1>{zh ? '把 AI 用到具体任务中' : 'AI tools for the work in front of you.'}</h1>
   <p class="intro">{zh ? '从工具与模型的选择，到接入、验证和排障。写清方法、成本和适用条件，保留来源与核对日期。' : 'Choose tools and models, connect them, and verify the results. Practical guides with sources, dates, costs and clear limits.'}</p>
+  <nav class="task-jumps" aria-label={zh ? '直接开始' : 'Start a task'}>
+    <a href={`/${lang}/tools/#cost`}>{zh ? '这个模型每月要花多少钱？' : 'What will this model cost per month?'}</a>
+    <a href={`/${lang}/tools/#memory`}>{zh ? '我的显卡能跑多大的模型？' : 'What size model fits my GPU?'}</a>
+    <a href={`/${lang}/blog/ai-agent-monitoring-what-we-track-how-we-alert/`}>{zh ? '智能体说完成了，怎么查漏单和重单？' : 'How do I catch missing or duplicate tickets?'}</a>
+  </nav>
   <div class="topic-grid">
     {topics.map((topic, i) => <a href={`/${lang}/topics/${topic.id}/`} class="topic-card" data-growth-link="home-topic">
       <span class="number">0{i + 1}</span><h2>{topic.label[lang]}</h2><p>{topic.description[lang]}</p><span class="browse">{zh ? '浏览主题' : 'Explore topic'} →</span>
@@ -19,6 +24,10 @@ const zh = lang === 'zh';
   .eyebrow { color:#4f46e5; font-size:.75rem; font-weight:750; letter-spacing:.13em; margin-bottom:1rem; }
   h1 { font-size:clamp(2rem,5vw,3.35rem); line-height:1.18; max-width:19ch; letter-spacing:-.04em; color:#102738; }
   .intro { max-width:65ch; color:#516475; font-size:1.05rem; margin:1.2rem 0 1.8rem; }
+  .task-jumps { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.65rem; margin-bottom:1.5rem; }
+  .task-jumps a { display:flex; align-items:center; justify-content:space-between; gap:.5rem; min-height:44px; box-sizing:border-box; padding:.8rem 1rem; border-radius:10px; background:#e6f5f2; color:#07574f; font-weight:650; line-height:1.45; }
+  .task-jumps a::after { content:'→'; }
+  .task-jumps a:is(:hover,:focus-visible) { background:#c9efe7; outline:2px solid #087669; }
   .topic-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
   .topic-card { display:flex; flex-direction:column; padding:22px; border:1px solid #dce4ec; background:white; border-radius:14px; color:#213547; text-decoration:none; }
   .topic-card:hover { border-color:#4f46e5; background:#f8faff; }

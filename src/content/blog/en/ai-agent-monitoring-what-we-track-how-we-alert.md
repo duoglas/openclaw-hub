@@ -1,251 +1,94 @@
 ---
-title: "AI Agent Monitoring: What We Track, How We Alert, and What Broke"
-description: "Real monitoring setup for production AI agents. Metrics that matter, alert thresholds that work, and the incidents that taught us what to track."
+title: "Did the agent finish the job? Test the receipt, not the reply"
+description: "Run a small SQLite experiment to distinguish accepted requests from completed tasks, catch duplicate writes, and track outcomes that are still unknown."
 pubDate: 2026-12-27
-tags: ["monitoring", "ai-agent", "production", "real-data", "alerts", "metrics", "2026"]
+tags: ["monitoring", "ai-agent", "automation", "metrics", "alerts"]
 author: "Kuoo Team"
+lang: en
 ---
 
-## Why Most AI Monitoring Is Useless
+An agent gets a timeout while creating a ticket. Should it retry? If the write already committed, a second request could create another ticket. If the agent simply says “done,” it might leave the user with none. The first useful question is whether the ticket exists under the original request ID.
 
-Most AI agent monitoring tracks:
-- Uptime (is the service running?)
-- Response time (is it fast?)
-- Error rate (is it failing?)
+Here is a small experiment you can run without an API key. It tests the **outcome counter**, not a model. The rows are synthetic; no production success rates or customer incidents are being reported.
 
-These are infrastructure metrics. They tell you if the agent is *alive*, not if it's *working*.
+## Write the acceptance rule first
 
-We had an agent that was "up" and "fast" but was giving wrong answers 40% of the time. Our monitoring didn't catch it. A customer did.
+For this exercise a task requests exactly one ticket in a specified queue. A separate reader can check the final ticket list after the processing deadline. Count each original task once, including retries. An acknowledgement from the tool only says that it accepted the request.
 
-Here's what we actually track now, and why.
+| Task | Tool reply | Final observation | Outcome |
+|---|---|---|---|
+| A | accepted | One ticket in Support | Success |
+| B | accepted | No ticket | Failure |
+| C | timeout | One ticket in Support | Success |
+| D | accepted | Two tickets in Support | Failure |
+| E | accepted | One ticket in Billing instead | Failure |
+| F | accepted | Reader unavailable | Unknown |
 
-## The Metrics That Matter
+The difference between B and F matters. In B, a complete and authoritative read found nothing after the deadline. In F, the monitor could not read the result. Treating both as failures makes a monitoring outage look like an agent regression. Treating both as successes hides lost work.
 
-### 1. Task Completion Rate
+## Reproduce the count with Python 3
 
-**What it measures**: Percentage of agent requests that result in a correct, complete answer.
+Save the following as `ticket_check.py` and run `python3 ticket_check.py`. It uses only the standard library and an in-memory database. The list of replies is separate from the stored tickets so you can vary either side independently.
 
-**How we measure it**: 
-- Agent generates a response
-- User confirms (thumbs up/down) or provides feedback
-- Weekly manual review of 50 random interactions
-- Correct = user confirmed OR no follow-up questions
+```python
+import sqlite3
+from collections import Counter
 
-**Our numbers**:
-- Week 1: 62% completion rate
-- Week 4: 78% completion rate
-- Week 8: 85% completion rate (current)
+replies = dict.fromkeys('ABCDEF', 'accepted')
+replies['C'] = 'timeout'
+db = sqlite3.connect(':memory:')
+db.execute('CREATE TABLE tickets (request_id TEXT, queue TEXT)')
+db.executemany('INSERT INTO tickets VALUES (?, ?)', [
+    ('A', 'Support'), ('C', 'Support'), ('D', 'Support'),
+    ('D', 'Support'), ('E', 'Billing'),
+])
+db.commit()
 
-**Alert threshold**: < 70% triggers investigation
+def outcome(key, readable=True):
+    if not readable:
+        return 'unknown'
+    rows = db.execute('SELECT queue FROM tickets WHERE request_id = ?',
+                      (key,)).fetchall()
+    return 'success' if rows == [('Support',)] else 'failure'
 
-**Why it matters**: An agent that's "up" but gives wrong answers is worse than no agent. Users lose trust and stop using it.
+results = {k: outcome(k, k != 'F') for k in replies}
+counts = Counter(results.values())
+assert results == dict(A='success', B='failure', C='success',
+                       D='failure', E='failure', F='unknown')
+print('accepted', list(replies.values()).count('accepted'))
+for name in ('success', 'failure', 'unknown'):
+    print(name, counts[name])
+```
 
-### 2. Context Retention
+Expected output:
 
-**What it measures**: Does the agent remember previous interactions in a conversation?
+```text
+accepted 5
+success 2
+failure 3
+unknown 1
+```
 
-**How we measure it**:
-- Multi-turn conversations tracked
-- Agent asked to reference previous context
-- Success = agent correctly recalls and uses context
+There are five acknowledgements, but **only two verified successes**. Counting acknowledgements also misses C, a genuine success. The two counters answer different questions; subtracting one from the other does not tell you how many jobs were lost.
 
-**Our numbers**:
-- Single-turn: 94% success
-- 2-3 turns: 87% success
-- 4+ turns: 71% success
+## Which number belongs on the dashboard?
 
-**Alert threshold**: < 60% on multi-turn conversations
+- **Verified successes over all tasks:** 2/6. This is a lower bound, not an estimate of how the unread task turned out.
+- **Observation coverage:** 5/6. The monitor could determine the outcome of five tasks.
+- **Success among observed tasks:** 2/5. Do not extrapolate this to all traffic if hard tasks are also harder to verify.
 
-**Why it matters**: Context loss is the most common user complaint. "It forgot what I said" kills adoption.
+If F eventually succeeds, the final fraction is 3/6. If it fails, it stays at 2/6. With the other five outcomes fixed, the range is therefore 33.3%–50%. This is a bound on missing outcomes in this batch, **not** a statistical confidence interval.
 
-### 3. Tool Usage Accuracy
+## Try to break the counter
 
-**What it measures**: When the agent uses a tool (API call, database query, file operation), does it use it correctly?
+Delete the second D row from the fixture. The assertion should fail because D now qualifies as a success. Change its expected result to `success` and check that the count rises to three. A check that only looked for *at least one* matching ticket would never notice the duplicate.
 
-**How we measure it**:
-- Every tool call logged with parameters
-- Success = tool returned expected result
-- Failure = tool errored or returned wrong data
+Next, change C's reply to `accepted` without touching the database. The acknowledgement count should increase to six, with no change in task outcomes. If your dashboard moves both numbers together, inspect whether the outcome metric is really independent of the transport response.
 
-**Our numbers**:
-- File operations: 96% accuracy
-- API calls: 89% accuracy
-- Database queries: 82% accuracy
+## Moving beyond the fixture
 
-**Alert threshold**: < 80% on any tool category
+Keep a stable request ID across retries and use the destination's idempotency mechanism where supported. If a lookup is stale, paginated incompletely, or denied by permissions, don't treat an empty result as proof of absence. Keep the task pending until its deadline, then mark it unknown unless the destination can provide a conclusive result. Reconcile late receipts against the original ID rather than counting them as new tasks.
 
-**Why it matters**: Tool failures are silent. The agent might say "I've completed the task" when the tool actually failed.
+Alert separately on missing observations and on verified failures. A burst of unreadable receipts calls for checking the reader; a burst of duplicate tickets calls for checking retries. Store the request ID, outcome and reason code in the monitoring stream, not the ticket contents.
 
-### 4. Hallucination Rate
-
-**What it measures**: Percentage of responses containing fabricated information.
-
-**How we measure it**:
-- Weekly manual review of 100 random responses
-- Fact-check against known sources
-- Hallucination = invented data, wrong facts, made-up APIs
-
-**Our numbers**:
-- Week 1: 23% hallucination rate
-- Week 4: 12% hallucination rate
-- Week 8: 8% hallucination rate (current)
-
-**Alert threshold**: > 15% triggers immediate review
-
-**Why it matters**: Hallucinations destroy trust. One wrong answer can make users abandon the agent entirely.
-
-### 5. Cost Per Task
-
-**What it measures**: Actual API/token cost to complete a task.
-
-**How we measure it**:
-- Token usage tracked per request
-- Cost calculated per model pricing
-- Aggregated daily, weekly, monthly
-
-**Our numbers**:
-- Simple tasks: $0.03 average
-- Complex tasks: $0.18 average
-- Multi-step tasks: $0.42 average
-
-**Alert threshold**: > $0.50 per task triggers optimization review
-
-**Why it matters**: Costs add up fast. An agent that costs $0.50 per task and handles 1000 tasks/day costs $500/day. You need to know.
-
-## The Alerting System
-
-### Tier 1: Immediate (Page Someone)
-
-- Service down (uptime < 99%)
-- Hallucination rate > 25%
-- Tool accuracy < 70%
-- Cost per task > $1.00
-
-**Response time**: 15 minutes
-**Action**: Investigate immediately, consider disabling agent
-
-### Tier 2: Daily Summary (Email)
-
-- Completion rate < 75%
-- Context retention < 70%
-- Any tool accuracy < 85%
-- Cost per task > $0.30
-
-**Response time**: Next business day
-**Action**: Review and optimize
-
-### Tier 3: Weekly Report (Dashboard)
-
-- All metrics trending
-- Comparison to previous week
-- Top failure cases
-- Cost breakdown
-
-**Response time**: Weekly review meeting
-**Action**: Strategic decisions
-
-## What Broke (And What It Taught Us)
-
-### Incident 1: The Silent Failure
-
-**What happened**: Agent was "up" and "fast" but completion rate dropped to 45%. Nobody noticed for 3 days.
-
-**Root cause**: Model update changed the response format. Agent was technically working, but responses were unusable.
-
-**Fix**: Added completion rate monitoring. Now alerts at < 70%.
-
-**Lesson**: Uptime doesn't mean usefulness. Track task completion, not just service health.
-
-### Incident 2: The Memory Leak
-
-**What happened**: Context retention dropped from 87% to 34% over 2 weeks. Gradual decline, nobody noticed.
-
-**Root cause**: Memory leak in the conversation state manager. Old conversations weren't being cleared.
-
-**Fix**: Added context retention monitoring. Now alerts at < 60% on multi-turn.
-
-**Lesson**: Gradual degradation is invisible without tracking. Monitor trends, not just point values.
-
-### Incident 3: The Cost Spiral
-
-**What happened**: Cost per task jumped from $0.12 to $0.67 overnight.
-
-**Root cause**: A developer changed the prompt to include full file contents instead of summaries. Token usage exploded.
-
-**Fix**: Added cost-per-task monitoring. Now alerts at > $0.50.
-
-**Lesson**: Prompt changes have cost implications. Monitor costs, not just quality.
-
-## Our Monitoring Stack
-
-### Metrics Collection
-- **Prometheus**: Time-series metrics (completion rate, response time, cost)
-- **Loki**: Log aggregation (all agent interactions)
-- **Grafana**: Dashboards and visualization
-
-### Alerting
-- **PagerDuty**: Tier 1 alerts (immediate)
-- **Email**: Tier 2 alerts (daily summary)
-- **Dashboard**: Tier 3 reports (weekly)
-
-### Dashboards
-- **Real-time**: Current completion rate, error rate, cost
-- **Historical**: 7-day and 30-day trends
-- **Per-agent**: Breakdown by agent type and use case
-
-## What We Don't Track (And Why)
-
-### Response Time (Mostly)
-
-We track it, but it's not a primary metric. Fast but wrong is worse than slow but correct. We only alert if response time > 10 seconds.
-
-### User Satisfaction (Surveys)
-
-We send surveys, but response rate is 12%. Not enough data to be useful. We rely on completion rate and feedback instead.
-
-### Model Accuracy (Benchmarks)
-
-We don't run benchmarks on every model update. We test on real tasks, not synthetic tests. Benchmarks don't predict real-world performance.
-
-## The Setup Guide
-
-If you're setting up AI agent monitoring, start with these:
-
-### Week 1: Basic Health
-- Uptime monitoring
-- Error rate tracking
-- Response time tracking
-
-### Week 2: Quality Metrics
-- Task completion rate
-- Tool usage accuracy
-- Hallucination rate (manual review)
-
-### Week 3: Business Metrics
-- Cost per task
-- User feedback tracking
-- Context retention
-
-### Week 4: Optimization
-- Trend analysis
-- Alert threshold tuning
-- Dashboard refinement
-
-**Total time to set up**: ~20 hours
-**Total cost**: ~$50/month (monitoring tools)
-
-## The Bottom Line
-
-Monitoring AI agents is different from monitoring services. You need to track:
-
-1. **Quality** (completion rate, hallucination rate)
-2. **Accuracy** (tool usage, context retention)
-3. **Cost** (per-task, per-user, per-month)
-
-Infrastructure metrics (uptime, response time) are necessary but not sufficient. An agent can be "up" and "fast" and still be useless.
-
-Track what matters. Alert on what breaks. Learn from what fails.
-
----
-
-*Monitoring setup based on production experience with 3 AI agents over 8 months. Metrics and thresholds from actual incident response. Tools: Prometheus, Loki, Grafana, PagerDuty.*
+The SQLite example assumes immediate local visibility and a single queue rule. It does not simulate network timing, prove a remote service is idempotent, or measure answer quality. For a task such as drafting a good reply, define a review rubric instead of treating silence as agreement.

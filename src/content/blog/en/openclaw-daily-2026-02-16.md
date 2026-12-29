@@ -1,6 +1,6 @@
 ---
-title: "OpenClaw AI & Tech Daily (2026-02-16)"
-description: "Operational checks for OpenClaw channel reliability, update drift, fetch failures, and openclaw telegram getupdates conflict 409 triage."
+title: "OpenClaw maintenance, February 16: score the task after a model fallback"
+description: "Use four fictional tickets to distinguish a backup model response from an accepted result. Count calls, recovered tasks and unresolved writes."
 pubDate: 2026-02-16
 noindex: true
 tags: ["openclaw", "daily", "automation"]
@@ -8,145 +8,27 @@ category: "guide"
 lang: "en"
 ---
 
-## Today's OpenClaw Focus
+A backup model answers after the primary request times out. That proves something returned. If the next step is a database import, a paragraph of advice might still be unusable.
 
-### 1) Keep channel reliability high
-- Verify channel status with OpenClaw status
+## Define acceptance independently of the provider
 
-Overview
-┌─────────────────┬───────────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item            │ Value                                                                                             │
-├─────────────────┼───────────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Dashboard       │ http://127.0.0.1:18789/                                                                           │
-│ OS              │ linux 6.14.0-37-generic (x64) · node 25.5.0                                                       │
-│ Tailscale       │ off                                                                                               │
-│ Channel         │ dev (main)                                                                                        │
-│ Git             │ main · @ dec68597                                                                                 │
-│ Update          │ available · git main · ↔ origin/main · behind 68 · fetch failed · npm update 2026.2.14 · deps ok  │
-│ Gateway         │ local · ws://127.0.0.1:18789 (local loopback) · reachable 26ms · auth token · duoglas-VMware-     │
-│                 │ Virtual-Platform (192.168.136.128) app unknown linux 6.14.0-37-generic                            │
-│ Gateway service │ systemd installed · enabled · running (pid 3649357, state active)                                 │
-│ Node service    │ systemd not installed                                                                             │
-│ Agents          │ 1 · no bootstraps · sessions 10 · default main active just now                                    │
-│ Memory          │ 0 files · 0 chunks · dirty · sources memory · plugin memory-core · vector ready · fts ready ·     │
-│                 │ cache on (0)                                                                                      │
-│ Probes          │ enabled                                                                                           │
-│ Events          │ none                                                                                              │
-│ Heartbeat       │ 1h (main)                                                                                         │
-│ Last heartbeat  │ ok-token · 14m ago ago · unknown                                                                  │
-│ Sessions        │ 10 active · default claude-opus-4-6 (200k ctx) · ~/.openclaw/agents/main/sessions/sessions.json   │
-└─────────────────┴───────────────────────────────────────────────────────────────────────────────────────────────────┘
+Suppose each classification must return only `ticket` and `priority`. The ticket must match the input and the priority must come from the allowed set. Apply the same test to both paths. All rows below are synthetic and assume that both services have been approved for this type of data.
 
-Security audit
-Summary: 0 critical · 2 warn · 1 info
-  WARN Reverse proxy headers are not trusted
-    gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client c…
-    Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-  WARN Extension plugin tools may be reachable under permissive tool policy
-    Enabled extension plugins: qqbot, wecom. Permissive tool policy contexts: - default
-    Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-Full report: openclaw security audit
-Deep probe: openclaw security audit --deep
+| Ticket | Primary | Backup | Accepted? |
+|---|---|---|---|
+| T1 | Valid fields | Not called | Yes |
+| T2 | Timeout | Valid fields | Yes |
+| T3 | Timeout | Advice in prose | No |
+| T4 | Valid fields | Not called | Yes |
 
-Channels
-┌──────────┬─────────┬────────┬───────────────────────────────────────────────────────────────────────────────────────┐
-│ Channel  │ Enabled │ State  │ Detail                                                                                │
-├──────────┼─────────┼────────┼───────────────────────────────────────────────────────────────────────────────────────┤
-│ Telegram │ ON      │ OK     │ token config (8594…p4NU · len 46) · accounts 1/1                                      │
-│ Slack    │ ON      │ OK     │ tokens ok (bot config, app config) (bot xoxb…AziC · len 59, app xapp…b857 · len 98)   │
-│          │         │        │ · accounts 1/1                                                                        │
-│ QQ Bot   │ ON      │ OK     │ configured                                                                            │
-│ WeCom    │ ON      │ OK     │ configured                                                                            │
-└──────────┴─────────┴────────┴───────────────────────────────────────────────────────────────────────────────────────┘
+Four tickets received some output. Three passed the contract. The primary was called four times and the backup twice. The backup recovered one of two attempted handoffs. Six calls are not six completed tasks, and a response on every ticket is not a perfect completion rate.
 
-Sessions
-┌───────────────────────────────────────────────────────────┬────────┬──────────┬─────────────────┬───────────────────┐
-│ Key                                                       │ Kind   │ Age      │ Model           │ Tokens            │
-├───────────────────────────────────────────────────────────┼────────┼──────────┼─────────────────┼───────────────────┤
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ just now │ claude-opus-4-6 │ unknown/200k (?%) │
-│ agent:main:main                                           │ direct │ 14m ago  │ claude-opus-4-6 │ 21k/200k (10%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 28k/200k (14%)    │
-│ agent:main:cron:fdc137d1-c50d-4…                          │ direct │ 1h ago   │ claude-opus-4-6 │ 28k/200k (14%)    │
-│ agent:main:cron:413049b3-4e80-4…                          │ direct │ 23h ago  │ claude-opus-4-6 │ 40k/200k (20%)    │
-│ agent:main:cron:413049b3-4e80-4…                          │ direct │ 23h ago  │ claude-opus-4-6 │ 40k/200k (20%)    │
-│ agent:main:cron:6c56f30e-31bf-4…                          │ direct │ 24h ago  │ claude-opus-4-6 │ 18k/200k (9%)     │
-│ agent:main:subagent:63fd7e14-61…                          │ direct │ 6d ago   │ gpt-5.3-codex   │ 6.1k/272k (2%)    │
-│ agent:main:wecom:group:wr071dya…                          │ group  │ 11d ago  │ MiniMax-M2.1    │ 13k/200k (7%)     │
-└───────────────────────────────────────────────────────────┴────────┴──────────┴─────────────────┴───────────────────┘
+## Distinguish a timeout from an authorization decision
 
-Health
-┌──────────┬───────────┬──────────────────────────────────────────────────────────────────────────────────────────────┐
-│ Item     │ Status    │ Detail                                                                                       │
-├──────────┼───────────┼──────────────────────────────────────────────────────────────────────────────────────────────┤
-│ Gateway  │ reachable │ 4379ms                                                                                       │
-│ Telegram │ OK        │ ok (@djclawd_bot:default:3337ms)                                                             │
-│ Slack    │ OK        │ ok (default:default:1041ms)                                                                  │
-│ QQ Bot   │ OK        │ configured                                                                                   │
-│ WeCom    │ OK        │ ok (default:default:ok)                                                                      │
-└──────────┴───────────┴──────────────────────────────────────────────────────────────────────────────────────────────┘
+A missing permission, an impermissible data transfer or a service restriction is a reason to stop and consult the responsible owner. It is not a reason to try another provider. Even an approved backup needs the appropriate data scope and tool permissions for this particular task.
 
-FAQ: https://docs.openclaw.ai/faq
-Troubleshooting: https://docs.openclaw.ai/troubleshooting
+A timeout after a write is a separate problem. The original service may have updated the ticket even if the acknowledgment was lost. Check for an existing result using the task reference before considering another write. A second notification does not undo the first one.
 
-Update available (git behind 68 · npm 2026.2.14). Run: openclaw update
+## What to carry into a pilot review
 
-Next steps:
-  Need to share?      openclaw status --all
-  Need to debug live? openclaw logs --follow
-  Need to test channels? openclaw status --deep.
-
-### 2) Use model fallbacks by provider
-- Avoid same-provider consecutive fallbacks during rate limits.
-
-### 3) Keep context healthy
-- Prefer short-turn prompts and periodic compaction.
-
-### 4) Security quick check
-- Run OpenClaw security audit
-Summary: 2 critical · 3 warn · 1 info
-Run deeper: openclaw security audit --deep
-
-CRITICAL
-plugins.code_safety Plugin "qqbot" contains dangerous code patterns
-  Found 1 critical issue(s) in 47 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (bin/qqbot-cli.js:109)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-plugins.code_safety Plugin "wecom-app" contains dangerous code patterns
-  Found 2 critical issue(s) in 2 scanned file(s):
-  - [dangerous-exec] Shell command execution detected (child_process) (dist/index.js:5668)
-  - [env-harvesting] Environment variable access combined with network send — possible credential harvesting (dist/index.js:4205)
-  Fix: Review the plugin source code carefully before use. If untrusted, remove the plugin from your OpenClaw extensions state directory.
-
-WARN
-gateway.trusted_proxies_missing Reverse proxy headers are not trusted
-  gateway.bind is loopback and gateway.trustedProxies is empty. If you expose the Control UI through a reverse proxy, configure trusted proxies so local-client checks cannot be spoofed.
-  Fix: Set gateway.trustedProxies to your proxy IPs or keep the Control UI local-only.
-plugins.tools_reachable_permissive_policy Extension plugin tools may be reachable under permissive tool policy
-  Enabled extension plugins: qqbot, wecom.
-Permissive tool policy contexts:
-- default
-  Fix: Use restrictive profiles (`minimal`/`coding`) or explicit tool allowlists that exclude plugin tools for agents handling untrusted input.
-plugins.code_safety Plugin "wecom" contains suspicious code patterns
-  Found 2 warning(s) in 47 scanned file(s):
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/monitor.ts:377)
-  - [potential-exfiltration] File read combined with network send — possible data exfiltration (src/outbound.ts:141)
-  Fix: Review the flagged code to ensure it is intentional and safe.
-
-INFO
-summary.attack_surface Attack surface summary
-  groups: open=0, allowlist=3
-tools.elevated: enabled
-hooks.webhooks: disabled
-hooks.internal: disabled
-browser control: enabled weekly.
-
----
-
-More guides at OpenClaw Hub.
-
-## Recommended Reading
-
-- [What is OpenClaw?](/en/blog/what-is-openclaw/)
-- [OpenClaw vs ChatGPT vs Claude (2026)](/en/blog/openclaw-vs-chatgpt-vs-claude/)
-- [OpenClaw Model Fallback Strategy](/en/blog/openclaw-model-fallback-strategy/)
+Record the number of attempted calls, the number of tasks meeting the contract and the extra cost incurred by the backup separately. Include time spent waiting on the original request in the user's elapsed time. For a numerical example of that last point, see [measuring throughput with failed requests included](/en/blog/local-llm-benchmark-qwen-vs-llama-vs-mistral-real-tasks/).
