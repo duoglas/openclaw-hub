@@ -1,0 +1,202 @@
+{
+  "version": 2,
+  "date": "2026-12-30",
+  "kind": "daily",
+  "slug": "ai-daily-2026-12-30",
+  "created_at": "2026-12-30T10:21:40.118857+08:00",
+  "backfill": true,
+  "base_commit": "dc8d10d832c10e117683b1ee5736e2673dad64c9",
+  "event_keys": [
+    "markets-2026-year-end-review",
+    "trump-chip-export-bill-warning"
+  ],
+  "packet_sha256": "e15c1e061a12d20385eee27ec1170489a8016f3247e35fc2e445ff20165a6732",
+  "draft_sha256": "99a42bbcce96af22bd985903d1aded15e3f473b31fbf5c57a8a7c77a2d82ab14",
+  "review": {
+    "verdict": "pass",
+    "checks": {
+      "factual_support": true,
+      "freshness": true,
+      "novelty": true,
+      "usefulness": true,
+      "translation": true,
+      "scope": true,
+      "safety": true
+    },
+    "reasons": [
+      "Both sections stay within the supplied source excerpts and distinguish estimates, company projections, reported political warnings, and unresolved legislative outcomes from verified results. The article explicitly notes where the evidence does not establish AI-only spending, available compute, specific export bans, or shipment changes.",
+      "The backfill is clearly dated to the packet’s December 28 and December 27 event dates rather than presented as new December 30 announcements. The market review and bill report are distinct supported items, and the supplied publication history shows no duplicate event key.",
+      "Chinese and English versions are substantively aligned, with matching caveats and scope limits. The article provides concrete figures and policy context without claiming independent testing or product-performance findings."
+    ]
+  },
+  "writer": {
+    "requested_model": "gpt-6-astra",
+    "response_id": "resp_03fce4e092b59b28016b346a7baa8087d1bfe8ae33263deb9c",
+    "input_sha256": "e15c1e061a12d20385eee27ec1170489a8016f3247e35fc2e445ff20165a6732",
+    "resolved_model": "gpt-6-astra",
+    "usage": {
+      "input_tokens": 5404,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 1831,
+      "output_tokens_details": {
+        "reasoning_tokens": 60
+      },
+      "total_tokens": 7235,
+      "attribution": {
+        "items": {
+          "msg_03fce4e092b59b28016b346a7bab0487d1b3c6dc8310008f48": {
+            "input_tokens": 4175,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 4175,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_03fce4e092b59b28016b346a7bab0487d1bdac1230b062b8f4": {
+            "input_tokens": 1227,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 1227,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_03fce4e092b59b28016b346a7fc3fc87d1a28ce5873d7a1021": {
+            "input_tokens": 0,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 1771,
+            "content": [
+              {
+                "input_tokens": 0,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 1771
+              }
+            ]
+          },
+          "rs_03fce4e092b59b28016b346a7cc2c087d1adf03bf038040785": {
+            "input_tokens": 2,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 60
+          }
+        }
+      }
+    },
+    "completed_at": "2026-12-30T10:21:28.938711+08:00",
+    "prior_errors": []
+  },
+  "reviewer": {
+    "requested_model": "gpt-6-luna",
+    "response_id": "resp_09f8b7acb9ea379b016b346aa9f18087d282b6c0de0dba44d7",
+    "input_sha256": "47e43bfe9ff1e7d7caddcdfa744a5cffca5d6f04968a5d2ec5291515cd6d0747",
+    "resolved_model": "gpt-6-luna",
+    "usage": {
+      "input_tokens": 6378,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 192,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 6570,
+      "attribution": {
+        "items": {
+          "msg_09f8b7acb9ea379b016b346aa9f1dc87d29eaf961c0c4c0b6f": {
+            "input_tokens": 5903,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 5903,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_09f8b7acb9ea379b016b346aa9f1dc87d2a03e6a2c7edec49e": {
+            "input_tokens": 473,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 473,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_09f8b7acb9ea379b016b346aaa557887d2b8dfa32b895f96b6": {
+            "input_tokens": 2,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 192,
+            "content": [
+              {
+                "input_tokens": 2,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 192
+              }
+            ]
+          }
+        }
+      }
+    },
+    "completed_at": "2026-12-30T10:21:33.982575+08:00",
+    "prior_errors": []
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "url": "https://www.cnbc.com/2026/12/28/2026-markets-in-six-charts-sp-500-nvidia-oil-and-the-fed.html",
+      "sha256": "bbe54653f221e85c666a5ed86f132576a0797b1ff469f5e72d5156b49e5e2b8d",
+      "source_date": null,
+      "read_at": "2026-12-30T10:20:31.377703+08:00"
+    },
+    {
+      "id": "S02",
+      "url": "https://techcrunch.com/2026/12/27/trump-warns-republicans-that-chip-export-bill-would-make-attack-on-taiwan-inevitable",
+      "sha256": "1a151d03394bd1f9f1e073dc11e6b6907828758276e6165abc4c4b2a6a48981c",
+      "source_date": null,
+      "read_at": "2026-12-30T10:20:31.374689+08:00"
+    }
+  ],
+  "files": {
+    "src/content/blog/zh/ai-daily-2026-12-30.md": "bda5119ff6982cb070d1294beb8d2e39ebd4a9924e4a44ec1084c3b46b269209",
+    "src/content/blog/en/ai-daily-2026-12-30.md": "f87e7d3b6de937810d3d8754a07ee959693e3670e1e425b726c2ba0d1961c6fd"
+  },
+  "body_hashes": {
+    "src/content/blog/zh/ai-daily-2026-12-30.md": "44aed7c2c5204d952bc3eac8725f979ce11c99089c9d6028cc06a7a591d444e1",
+    "src/content/blog/en/ai-daily-2026-12-30.md": "412c64b0d1215337cbb5296fc32b118bacfb1d76397ef86dc24f15d769ceb7a3"
+  }
+}
