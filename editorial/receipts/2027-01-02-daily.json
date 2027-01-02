@@ -1,0 +1,210 @@
+{
+  "version": 2,
+  "date": "2027-01-02",
+  "kind": "daily",
+  "slug": "ai-daily-2027-01-02",
+  "created_at": "2027-01-02T08:21:49.787975+08:00",
+  "backfill": true,
+  "base_commit": "d8404eba794e74093b3382b47449bd5198c5a423",
+  "event_keys": [
+    "oracle-broadcom-openai-chip-financing",
+    "unicorn-count-2026",
+    "nvidia-2026-startup-investment-activity"
+  ],
+  "packet_sha256": "4819d920e59cf5f1d1b65fc3a4a992cbb7bfa41247d7ecb9c025b80d2f447b3c",
+  "draft_sha256": "6fde11ce2d86e9d477c1cde3ef73c576cc0b493cb2ac8e5120d655e3e7fb1b48",
+  "review": {
+    "verdict": "pass",
+    "checks": {
+      "factual_support": true,
+      "freshness": true,
+      "novelty": true,
+      "usefulness": true,
+      "translation": true,
+      "scope": true,
+      "safety": true
+    },
+    "reasons": [
+      "The three sections’ key figures and qualifications are supported by the supplied excerpts: Oracle’s borrowing ceiling and terms, TechCrunch’s 183-company unicorn count, and Nvidia’s 139 deals excluding NVentures. The draft keeps reported claims distinct from filing disclosures and does not present financing ceilings as spending.",
+      "The December 29–31 items are explicitly labelled as year-end backfill, not January 2 announcements. The Nvidia source itself says it was updated in December 2026, and none of the supplied prior-publication event keys duplicates these three items.",
+      "Chinese and English sections preserve the same material claims and limits. Each gives concrete, sourced detail; the draft also discloses that it did not independently review filings or test products, and makes no unsupported policy, availability, or performance claims."
+    ]
+  },
+  "writer": {
+    "requested_model": "gpt-6-astra",
+    "response_id": "resp_0cc0e094c9464707016b3842de6b0c87d1bedac2fd25e5746e",
+    "input_sha256": "4819d920e59cf5f1d1b65fc3a4a992cbb7bfa41247d7ecb9c025b80d2f447b3c",
+    "resolved_model": "gpt-6-astra",
+    "usage": {
+      "input_tokens": 11714,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 2292,
+      "output_tokens_details": {
+        "reasoning_tokens": 0
+      },
+      "total_tokens": 14006,
+      "attribution": {
+        "items": {
+          "msg_0cc0e094c9464707016b3842de6b5887d1886566017e160dcb": {
+            "input_tokens": 1227,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 1227,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_0cc0e094c9464707016b3842de6b5887d1a0c8ffbb00cc8848": {
+            "input_tokens": 10485,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 10485,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_0cc0e094c9464707016b3842df4a4487d1839aefb454fff026": {
+            "input_tokens": 2,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 2292,
+            "content": [
+              {
+                "input_tokens": 2,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 2292
+              }
+            ]
+          }
+        }
+      }
+    },
+    "completed_at": "2027-01-02T08:21:32.953115+08:00",
+    "prior_errors": []
+  },
+  "reviewer": {
+    "requested_model": "gpt-6-luna",
+    "response_id": "resp_034fa8accc765b5b016b38430e288c87d283d1a31c8b245867",
+    "input_sha256": "c67f8397515b50bc76d0fd45a6b225c3d12715b9bfea323dc08adb082e4c9963",
+    "resolved_model": "gpt-6-luna",
+    "usage": {
+      "input_tokens": 13212,
+      "input_tokens_details": {
+        "cached_tokens": 0,
+        "cache_write_tokens": 0,
+        "cache_write_tokens_details": {
+          "ttl_30m_tokens": 0,
+          "ttl_12h_tokens": 0
+        }
+      },
+      "output_tokens": 535,
+      "output_tokens_details": {
+        "reasoning_tokens": 319
+      },
+      "total_tokens": 13747,
+      "attribution": {
+        "items": {
+          "msg_034fa8accc765b5b016b38430e28cc87d2acca7d0209756465": {
+            "input_tokens": 473,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 473,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_034fa8accc765b5b016b38430e28cc87d2b281400d2d49c286": {
+            "input_tokens": 12737,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 0,
+            "content": [
+              {
+                "input_tokens": 12737,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 0
+              }
+            ]
+          },
+          "msg_034fa8accc765b5b016b384314a21887d2960dcfd0fcbc9969": {
+            "input_tokens": 0,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 216,
+            "content": [
+              {
+                "input_tokens": 0,
+                "cached_tokens": 0,
+                "cache_write_tokens": 0,
+                "output_tokens": 216
+              }
+            ]
+          },
+          "rs_034fa8accc765b5b016b38430ecd3087d2a46a682e2f2e1653": {
+            "input_tokens": 2,
+            "cached_tokens": 0,
+            "cache_write_tokens": 0,
+            "output_tokens": 319
+          }
+        }
+      }
+    },
+    "completed_at": "2027-01-02T08:21:44.542961+08:00",
+    "prior_errors": []
+  },
+  "sources": [
+    {
+      "id": "S01",
+      "url": "https://techcrunch.com/2026/12/31/nearly-190-new-unicorns-were-minted-in-2026-here-they-are",
+      "sha256": "97c6db94f787f1edc515c1563f23323d2b0b6ad3be74d23db76cca11535913bd",
+      "source_date": null,
+      "read_at": "2027-01-02T08:20:25.834366+08:00"
+    },
+    {
+      "id": "S02",
+      "url": "https://www.cnbc.com/2026/12/30/oracle-broadcom-financing-openai-chips.html",
+      "sha256": "c96db9cae3a5c7f31969c4a4bac69564425c53be790a60e61bf7c5a1b91f31bb",
+      "source_date": null,
+      "read_at": "2027-01-02T08:20:25.844329+08:00"
+    },
+    {
+      "id": "S03",
+      "url": "https://techcrunch.com/2026/12/29/nvidias-ai-empire-a-look-at-its-top-startup-investments",
+      "sha256": "9d721f9bb209a6890c4d394478e073a5d407e857244c97045a61a6ed75bf2b6d",
+      "source_date": null,
+      "read_at": "2027-01-02T08:20:25.842382+08:00"
+    }
+  ],
+  "files": {
+    "src/content/blog/zh/ai-daily-2027-01-02.md": "87269e3b2b8767c83439fd64dacbd6b41d17dca20ae4f4b6c2e176bc39e2d145",
+    "src/content/blog/en/ai-daily-2027-01-02.md": "913fd2e0e74142103546b53c96f9939ef352b7f42bcff1d5f023b53332fc1464"
+  },
+  "body_hashes": {
+    "src/content/blog/zh/ai-daily-2027-01-02.md": "373bd8d42283e15ad887c43670b258a79bcd7c35a87679bd27b3415cd24b3f12",
+    "src/content/blog/en/ai-daily-2027-01-02.md": "b7fecc65efa2dcc65f6b6e68e4791d9f1b787067c3b21953736769815a493eb8"
+  }
+}
